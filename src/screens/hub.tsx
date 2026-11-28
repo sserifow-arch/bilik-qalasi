@@ -209,7 +209,7 @@ export function TabBar() {
   };
   return (
     <>
-      <div className="h-[calc(env(safe-area-inset-bottom)+76px)]" aria-hidden />
+      <div style={{ height: 'calc(env(safe-area-inset-bottom) + 84px)' }} aria-hidden />
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-violet-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-xl">
           {TABS.map((x) => {
