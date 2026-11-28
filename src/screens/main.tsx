@@ -97,10 +97,10 @@ export function Register() {
         <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
         <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
       </div>
-      <div className="mb-4 flex justify-center">
-        <Avatar emoji={avatar} size={96} />
+      <div className="mb-3 flex justify-center">
+        <Avatar emoji={avatar} size={72} />
       </div>
-      <Card className="space-y-6">
+      <Card className="space-y-5">
         <section>
           <label htmlFor="child-name" className={label}>
             {t('yourName')}
@@ -148,6 +148,13 @@ export function Register() {
           </div>
         </section>
         <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">🔒 {t('privacyNote')}</p>
+      </Card>
+      {/* Düymə həmişə ekranın altında görünür — aşağı sürüşdürməyə ehtiyac yoxdur */}
+      <div
+        className="sticky bottom-0 z-20 -mx-4 mt-4 bg-page/95 px-4 pt-3 backdrop-blur"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+      >
+        {!ok && <p className="mb-2 text-center text-sm font-bold text-muted">{!name.trim() ? t('yourName') : t('yourAge')} ↑</p>}
         <Btn
           kind="success"
           className="w-full"
@@ -161,7 +168,7 @@ export function Register() {
         >
           {t('createProfile')} ✓
         </Btn>
-      </Card>
+      </div>
     </Screen>
   );
 }
