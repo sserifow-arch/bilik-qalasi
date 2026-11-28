@@ -42,6 +42,13 @@ const tri = (s, where) => {
   if (p.length !== 3 || p.some((x) => !x)) throw new Error(`${where}: 3 dil lazımdır → «${s}»`);
   return { az: p[0], ru: p[1], en: p[2] };
 };
+/** addımlar: «az1 // az2 ~ ru1 // ru2 ~ en1 // en2» — hər dildə eyni sayda addım */
+const steps3 = (s, where) => {
+  const t = tri(s, where);
+  const [a, r, e] = ['az', 'ru', 'en'].map((l) => t[l].split('//').map((x) => x.trim()));
+  if (a.length !== r.length || a.length !== e.length) throw new Error(`${where}: addımların sayı dillərdə fərqlidir`);
+  return a.map((_, i) => ({ az: a[i], ru: r[i], en: e[i] }));
+};
 const isPicture = (s) => !/[\p{L}\d]/u.test(s);
 const norm = (s) => s.toLowerCase().normalize('NFC').replace(/[«»"'.,!?;:()\-–—\s]/g, '');
 
@@ -79,6 +86,12 @@ export function parseLine(line, cat, where, defaultStatus) {
     a: 0,
     e: tri(e, where),
     ...(ex.hint ? { hint: tri(ex.hint, where) } : {}),
+    ...(ex.steps ? { steps: steps3(ex.steps, where) } : {}),
+    ...(ex.rule ? { rule: tri(ex.rule, where) } : {}),
+    ...(ex.example ? { example: tri(ex.example, where) } : {}),
+    ...(ex.grade ? { grade: Number(ex.grade) } : {}),
+    // yoxlama üsulu: mənbə linki varsa «source», yoxdursa «team» (daxili yoxlama, xarici mənbə yoxdur)
+    check: ex.check ?? (ex.src && /^https?:/.test(ex.src) ? 'source' : 'team'),
     tags: [...new Set([cat, ex.sub ?? SUB[prefix] ?? cat, ...(ex.tags ? ex.tags.split(',').map((x) => x.trim()).filter(Boolean) : [])])],
     obj: ex.obj ?? OBJ[cat],
     time: ex.time ? Number(ex.time) : 15 + diff * 5,
@@ -181,6 +194,8 @@ function report(list) {
   console.log('Kateqoriya:', by((q) => q.cat).map((x) => x.join('=')).join(', '));
   console.log('Çətinlik:  ', by((q) => q.d).map((x) => x.join('=')).join(', '));
   console.log('Növ:       ', by((q) => q.type).map((x) => x.join('=')).join(', '));
+  console.log('Yoxlama:   ', by((q) => q.check).map((x) => x.join('=')).join(', '), ' (source = mənbə linki, team = daxili yoxlama)');
+  console.log('İzah:       addımlar=' + list.filter((q) => q.steps).length + ', qayda=' + list.filter((q) => q.rule).length + ', nümunə=' + list.filter((q) => q.example).length + ', ipucu=' + list.filter((q) => q.hint).length);
   console.log('Yaş:       ', ['a', 'b', 'c', 'd'].map((g) => `${RANGE[g].join('–')}=${list.filter((q) => q.ages.includes(g)).length}`).join(', '));
 }
 

@@ -26,10 +26,11 @@ export function normalizeProfile(raw: any): Profile {
   p.streak = { ...base.streak, ...(raw?.streak ?? {}) };
   p.stats = { ...base.stats, ...(raw?.stats ?? {}) };
   p.stats.byCat = { ...(raw?.stats?.byCat ?? {}) };
+  p.stats.bySub = { ...(raw?.stats?.bySub ?? {}) };
   p.stats.days = { ...(raw?.stats?.days ?? {}) };
   p.daily = { ...emptyDaily(), ...(raw?.daily ?? {}) };
   for (const k of ['achievements', 'badges', 'owned', 'equipped', 'review'] as const) p[k] = Array.isArray(raw?.[k]) ? raw[k] : [];
-  for (const k of ['stages', 'seen', 'awarded', 'skill'] as const) p[k] = raw?.[k] && typeof raw[k] === 'object' ? raw[k] : {};
+  for (const k of ['stages', 'seen', 'awarded', 'skill', 'mistakes'] as const) p[k] = raw?.[k] && typeof raw[k] === 'object' ? raw[k] : {};
   for (const k of ['xp', 'stars', 'coins'] as const) p[k] = typeof raw?.[k] === 'number' && isFinite(raw[k]) ? raw[k] : base[k];
   p.log = Array.isArray(raw?.log) ? raw.log.filter((x: any) => x && typeof x.at === 'number').slice(-100) : [];
   p.records = { survival: Number(raw?.records?.survival) || 0 };

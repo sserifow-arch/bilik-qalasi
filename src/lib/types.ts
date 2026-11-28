@@ -38,6 +38,16 @@ export interface Question {
   a: number;
   e: T3;
   hint?: T3;
+  /** addım-addım həll */
+  steps?: T3[];
+  /** yadda saxlanmalı qayda */
+  rule?: T3;
+  /** mövzuya aid yeni nümunə */
+  example?: T3;
+  /** sinif (1–11), məktəb modulu üçün */
+  grade?: number;
+  /** yoxlama üsulu: computed — cavab proqramla hesablanıb; source — mənbə ilə; team — daxili yoxlama, xarici mənbə yoxdur */
+  check?: 'computed' | 'source' | 'team';
   tags: string[];
   /** öyrənmə məqsədi (bacarıq) */
   obj: string;
@@ -86,7 +96,7 @@ export interface Profile {
   stages: Record<string, number>;
   /** sual id → son görülmə vaxtı */
   seen: Record<string, number>;
-  stats: { answered: number; correct: number; timeSec: number; games: number; byCat: Record<string, CatStat>; days: Record<string, DayStat> };
+  stats: { answered: number; correct: number; timeSec: number; games: number; byCat: Record<string, CatStat>; bySub: Record<string, CatStat>; days: Record<string, DayStat> };
   daily: DailyState;
   owned: string[];
   equipped: string[];
@@ -100,6 +110,20 @@ export interface Profile {
   records: { survival: number };
   /** son səhv cavablanan sual id-ləri (təkrar üçün, ən çox 30) */
   review: string[];
+  /** səhv edilmiş suallar: id → statistika (mənimsənilənə qədər saxlanılır) */
+  mistakes: Record<string, Mistake>;
+}
+
+export interface Mistake {
+  cat: string;
+  sub: string;
+  /** səhv sayı */
+  w: number;
+  /** səhvdən sonra ardıcıl düz cavablar (2 = mənimsənilib) */
+  r: number;
+  at: number;
+  /** avtomatik sual: oxşarı yenidən yaradılır */
+  gen?: boolean;
 }
 
 export interface Activity {

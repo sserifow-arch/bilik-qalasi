@@ -21,7 +21,7 @@ export function newProfile(name: string, age: number, lang: Lang, avatar: string
     badges: [],
     stages: {},
     seen: {},
-    stats: { answered: 0, correct: 0, timeSec: 0, games: 0, byCat: {}, days: {} },
+    stats: { answered: 0, correct: 0, timeSec: 0, games: 0, byCat: {}, bySub: {}, days: {} },
     daily: emptyDaily(),
     owned: [],
     equipped: [],
@@ -30,6 +30,7 @@ export function newProfile(name: string, age: number, lang: Lang, avatar: string
     log: [],
     records: { survival: 0 },
     review: [],
+    mistakes: {},
   };
 }
 
@@ -54,6 +55,7 @@ export function touchStreak(p: Profile, today = dateKey()): Profile {
 export function recordAnswer(p: Profile, q: Question, ok: boolean, sec: number, today = dateKey()): Profile {
   const day = p.stats.days[today] ?? { n: 0, ok: 0, sec: 0 };
   const cat = p.stats.byCat[q.cat] ?? { n: 0, ok: 0 };
+  const sb = p.stats.bySub?.[q.sub] ?? { n: 0, ok: 0 };
   const seen = q.gen ? p.seen : { ...p.seen, [q.id]: Date.now() };
   const next: Profile = {
     ...touchStreak(p, today),
@@ -66,6 +68,7 @@ export function recordAnswer(p: Profile, q: Question, ok: boolean, sec: number, 
       correct: p.stats.correct + (ok ? 1 : 0),
       timeSec: p.stats.timeSec + Math.round(sec),
       byCat: { ...p.stats.byCat, [q.cat]: { n: cat.n + 1, ok: cat.ok + (ok ? 1 : 0) } },
+      bySub: { ...(p.stats.bySub ?? {}), [q.sub]: { n: sb.n + 1, ok: sb.ok + (ok ? 1 : 0) } },
       days: { ...p.stats.days, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0), sec: day.sec + Math.round(sec) } },
     },
   };

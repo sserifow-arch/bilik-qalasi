@@ -414,6 +414,8 @@ export function ProfileScreen() {
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(
           [
+            ['📈', 'learnStats', { name: 'learnstats' }],
+            ['🔁', 'mistakesTitle', { name: 'mistakes' }],
             ['🏅', 'achievements', { name: 'achievements' }],
             ['👨‍👩‍👧', 'parents', { name: 'parent' }],
             ['⚙️', 'settings', { name: 'settings' }],
@@ -528,6 +530,7 @@ function activityName(kind: string, ref: string, t: (k: StrKey, p?: Record<strin
   if (kind === 'weekly') return '🏆 ' + t('weeklyQuiz');
   if (kind === 'mode') return '🎯 ' + t(('mode_' + ref) as StrKey);
   if (kind === 'free') return '🧩 ' + t(('g_' + ref) as StrKey);
+  if (kind === 'school') return '🎒 ' + t('school');
   if (kind === 'country') return '🛂 ' + (TRAVEL_BY_ID[ref] ? `${TRAVEL_BY_ID[ref].flag} ${L(TRAVEL_BY_ID[ref].name)}` : ref);
   return ref;
 }

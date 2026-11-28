@@ -7,6 +7,7 @@ import { canRead, readAloud, sfx } from '../lib/sound';
 import { Btn, Card, Confetti, Screen, TopBar } from './ui';
 import { Mascot } from './Mascot';
 import { Emo } from './Emo';
+import { Explanation, findSimilar } from './Explanation';
 
 interface Item {
   p: Prepared;
@@ -42,7 +43,7 @@ export function QuizRunner({
 }) {
   const { t, L, lang, answer } = useStore();
   const prof = useProfile();
-  const items = useMemo<Item[]>(() => {
+  const [items, setItems] = useState<Item[]>(() => {
     const r = mulberry32(seed ?? Date.now());
     return questions.map((q) => {
       const p = prepare(q, r, optionCount(prof.age));
@@ -52,8 +53,10 @@ export function QuizRunner({
       }
       return { p };
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions]);
+  });
+  // izah paneli: düz cavabda istəyə görə açılır (avtomatik keçidi dayandırır)
+  const [explain, setExplain] = useState(false);
+  const [extra, setExtra] = useState(0);
 
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -142,6 +145,7 @@ export function QuizRunner({
     setI(i + 1);
     setPicked(null);
     setTimedOut(false);
+    setExplain(false);
     setHidden([]);
     setHintUsed(false);
     setRetry(false);
@@ -150,11 +154,29 @@ export function QuizRunner({
 
   // Düz cavabdan sonra avtomatik keçid
   useEffect(() => {
-    if (picked === null || !isOk) return;
-    const id = setTimeout(next, 1300);
+    if (picked === null || !isOk || explain) return;
+    const id = setTimeout(next, 1600);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked]);
+  }, [picked, explain]);
+
+  // Oxşar sual: həmin mövzudan yeni sual (məktəb riyaziyyatı və avtomatik suallar yenidən yaradılır)
+  const similar = useMemo(() => (style === 'survival' || !answered ? null : findSimilar(q, prof.age, new Set(items.map((x) => x.p.q.id)))), [answered, i]);
+  const addSimilar = () => {
+    if (!similar) return;
+    const r = mulberry32(Date.now());
+    setItems((arr) => [...arr.slice(0, i + 1), { p: prepare(similar, r, optionCount(prof.age)) }, ...arr.slice(i + 1)]);
+    setExtra((x) => x + 1);
+    // növbəti sual əlavə edilən oxşar sualdır (köhnə siyahı uzunluğuna baxmadan keçirik)
+    setI(i + 1);
+    setPicked(null);
+    setTimedOut(false);
+    setExplain(false);
+    setHidden([]);
+    setHintUsed(false);
+    setRetry(false);
+    firstTryOk.current = true;
+  };
 
   const options: string[] = it.tf ? [t('trueQ'), t('falseQ')] : it.p.options.map(L);
   const allPics = !it.tf && options.every(isPicture);
@@ -243,18 +265,29 @@ export function QuizRunner({
               <div className={`text-lg font-black ${isOk ? 'text-emerald-700' : 'text-amber-800'}`}>{isOk ? '✓ ' + praise : timedOut ? '⏱ ' + t('timeUp') : t('wrong')}</div>
               {!isOk && (
                 <div className="mt-1 font-bold text-ink">
-                  {t('rightAnswer')}: <span className="text-emerald-600">{it.tf ? (it.tf.truth ? t('trueQ') : t('falseQ')) + ' — ' + L(q.o[q.a]) : L(q.o[q.a])}</span>
+                  {t('rightAnswer')}: <span className="text-emerald-700">{it.tf ? (it.tf.truth ? t('trueQ') : t('falseQ')) + ' — ' + L(q.o[q.a]) : L(q.o[q.a])}</span>
                 </div>
               )}
-              <div className="mt-1 text-[15px] font-semibold text-ink/70">{L(q.e)}</div>
-              {!isOk && !stopped && <div className="mt-1 text-sm font-bold text-brand-600">{t('tryAgainHint')}</div>}
               {stopped && <div className="mt-1 font-black text-brand-700">{t('survivalEnd', { n: okCount })}</div>}
             </div>
           </div>
-          {!isOk && (
-            <Btn className="mt-3 w-full" onClick={next}>
-              {stopped ? t('finish') : t('next') + ' →'}
-            </Btn>
+          {(!isOk || explain) ? (
+            <Explanation q={q} />
+          ) : (
+            <button onClick={() => setExplain(true)} className="mt-2 rounded-full bg-white px-4 py-1.5 text-sm font-black text-emerald-700">
+              📖 {t('readExplanation')}
+            </button>
+          )}
+          {!isOk && !stopped && <p className="mt-2 text-sm font-bold text-brand-600">{t('tryAgainHint')}</p>}
+          {(!isOk || explain) && (
+            <div className="mt-3 grid gap-2">
+              {similar && !stopped && (
+                <Btn kind="ghost" onClick={addSimilar}>
+                  🔁 {t('trySimilar')}
+                </Btn>
+              )}
+              <Btn onClick={next}>{stopped ? t('finish') : t('next') + ' →'}</Btn>
+            </div>
           )}
         </Card>
       )}

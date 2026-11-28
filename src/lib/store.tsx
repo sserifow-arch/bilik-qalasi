@@ -34,7 +34,10 @@ export type Route =
   | { name: 'gameshub' }
   | { name: 'atlas' }
   | { name: 'discovery' }
-  | { name: 'worldmap' };
+  | { name: 'worldmap' }
+  | { name: 'school' }
+  | { name: 'mistakes' }
+  | { name: 'learnstats' };
 
 /** Oyun sessiyasının mənbəyi — nəticə harada qeyd olunacağını müəyyən edir */
 export type Session =
@@ -43,11 +46,12 @@ export type Session =
   | { kind: 'daily'; part: 'logic' | 'math' | 'general' | 'puzzle' }
   | { kind: 'weekly' }
   | { kind: 'free'; game: GameId }
-  | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category }
+  | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category; sub?: string }
+  | { kind: 'school'; subject: string; grade: number; topic?: string }
   | { kind: 'country'; id: string };
 
 /** Oyun rejimləri: öyrənmə (təzyiqsiz, ipucu), sürətli viktorina, çağırış (daha çətin, vaxtlı), sağ qalma (ilk səhvə qədər) */
-export type PlayMode = 'learn' | 'quick' | 'challenge' | 'survival';
+export type PlayMode = 'learn' | 'quick' | 'challenge' | 'survival' | 'review';
 
 export interface Toast {
   id: number;

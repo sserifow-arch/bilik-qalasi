@@ -6,11 +6,14 @@ import { pickQuestions } from '../engine/select';
 import { targetDiff } from '../engine/adaptive';
 import { LIVE } from '../engine/select';
 import { TRAVEL_BY_ID, stampKey } from '../data/travel';
-import { genMath, genPattern, genSequence } from '../engine/generators';
+import { genMath, genPattern, genSequence, generate } from '../engine/generators';
+import { BANK_BY_ID } from '../engine/bank';
+import { TOPIC_BY_ID, schoolQuestion } from '../engine/school';
+import { SUBJECT_BY_ID, ageOfGrade } from '../data/curriculum';
 import { clamp, dateKey, hashStr, mulberry32, shuffle, weekKey } from '../lib/util';
 import { WORLD, stagesOf, starsFromScore, GAME_EMOJI, type GameId } from '../data/worlds';
 import { QuizRunner, type QuizResult } from '../components/QuizRunner';
-import { Badge, Btn, Card, Confetti, Screen, Stars, TopBar } from '../components/ui';
+import { Badge, Btn, Card, Confetti, Empty, Screen, Stars, TopBar } from '../components/ui';
 import { Emo } from '../components/Emo';
 import { Mascot } from '../components/Mascot';
 import type { StrKey } from '../i18n/strings';
@@ -80,6 +83,13 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
     const pool = LIVE.filter((q) => q.ages.includes(g) && (s.id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(s.id)));
     return { qs: shuffle(rng, pool).slice(0, 5), timer: 0, tf: 0, seed };
   }
+  if (s.kind === 'school') {
+    const subj = SUBJECT_BY_ID[s.subject];
+    if (s.topic && TOPIC_BY_ID[s.topic]) return { qs: Array.from({ length: 8 }, () => schoolQuestion(s.topic!, rng)), timer: 0, tf: 0, seed };
+    const prof = { ...p, age: ageOfGrade(s.grade) };
+    return { qs: pickQuestions({ profile: prof, cats: CATEGORIES, n: 8, rng, filter: (q) => subj.subs.includes(q.sub) }).filter((q) => !q.gen && subj.subs.includes(q.sub)), timer: 0, tf: 0, seed };
+  }
+  if (s.kind === 'mode' && s.mode === 'review') return { qs: reviewQuestions(p, rng, s.sub), timer: 0, tf: 0, seed };
   if (s.kind === 'mode') {
     const cats: Category[] = s.cat ? [s.cat] : CATEGORIES;
     const timerByAge = [30, 25, 20, 20][groupIndex(g)];
@@ -93,11 +103,41 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
   return { qs: pickQuestions({ profile: p, cats: ['general'], n: 6, rng }), timer: 0, tf: 0, seed };
 }
 
+/** Səhvlərimdən öyrənirəm: mənimsənilməmiş səhvlər + onlara oxşar yeni suallar */
+export function reviewQuestions(p: Profile, rng: () => number, sub?: string): Question[] {
+  const g = ageGroupOf(p.age);
+  const open = Object.entries(p.mistakes ?? {}).filter(([, m]) => m.r < 2 && (!sub || m.sub === sub)).sort((a, b) => b[1].w - a[1].w);
+  const out: Question[] = [];
+  const used = new Set<string>();
+  for (const [id, m] of open) {
+    if (out.length >= 8) break;
+    if (m.gen) {
+      // avtomatik sual: eyni mövzudan yeni sual yaradılır
+      const q = TOPIC_BY_ID[m.sub] ? schoolQuestion(m.sub, rng) : generate(m.cat as Category, rng, 2, g);
+      if (q) out.push(q);
+      continue;
+    }
+    const q = BANK_BY_ID[id];
+    if (q && !used.has(q.id)) {
+      out.push(q);
+      used.add(q.id);
+      // oxşar yeni sual (eyni alt mövzu)
+      const sim = LIVE.find((x) => x.sub === q.sub && x.ages.includes(g) && !used.has(x.id) && !p.mistakes[x.id]);
+      if (sim && out.length < 8) {
+        out.push(sim);
+        used.add(sim.id);
+      }
+    }
+  }
+  return out;
+}
+
 export function sessionTitle(s: Session, t: (k: StrKey, p?: Record<string, string | number>) => string, L: (o: any) => string): string {
   if (s.kind === 'category') return t(('cat_' + s.cat) as StrKey);
   if (s.kind === 'daily') return t('dailyTask');
   if (s.kind === 'weekly') return t('weeklyQuiz');
   if (s.kind === 'free') return t(gameTitleKey(s.game));
+  if (s.kind === 'school') return `${t(('subj_' + s.subject) as StrKey)} · ${t('gradeN', { n: s.grade })}${s.topic && TOPIC_BY_ID[s.topic] ? ' · ' + L(TOPIC_BY_ID[s.topic].name) : ''}`;
   if (s.kind === 'country') return `${TRAVEL_BY_ID[s.id]?.flag ?? ''} ${L(TRAVEL_BY_ID[s.id]?.name ?? s.id)}`;
   if (s.kind === 'mode') return t(('mode_' + s.mode) as StrKey) + (s.cat ? ' · ' + t(('cat_' + s.cat) as StrKey) : s.n ? ' · ' + t('nQuestions', { n: s.n }) : '');
   const def = stagesOf(WORLD[s.worldId])[s.idx];
@@ -109,7 +149,7 @@ function useFinish() {
   const { replace, stage, award, updateProfile, setData, t, pushToast } = useStore();
   const p = useProfile();
   return (s: Session, ok: number, n: number, score: number, sec: number, from?: { xp: number; coins: number }) => {
-    const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : s.kind === 'country' ? s.id : 'weekly';
+    const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : s.kind === 'country' ? s.id : s.kind === 'school' ? (s.topic ?? s.subject) : 'weekly';
     updateProfile((x) => ({
       ...x,
       stats: { ...x.stats, games: x.stats.games + 1 },
@@ -148,6 +188,13 @@ export function QuizHost({ session }: { session: Session }) {
   const built = useMemo(() => buildQuestions(session, p), [session]);
   const [from] = useState(() => ({ xp: p.xp, coins: p.coins }));
   const isWeekly = session.kind === 'weekly';
+  if (!built.qs.length)
+    return (
+      <Screen>
+        <TopBar title={sessionTitle(session, t, L)} />
+        <Empty emoji="📭" text={t('emptySession')} />
+      </Screen>
+    );
   return (
     <QuizRunner
       title={sessionTitle(session, t, L)}
@@ -155,7 +202,7 @@ export function QuizHost({ session }: { session: Session }) {
       timer={built.timer}
       tfShare={built.tf}
       seed={isWeekly ? built.seed : undefined}
-      style={session.kind === 'mode' && session.mode === 'learn' ? 'learn' : session.kind === 'mode' && session.mode === 'survival' ? 'survival' : 'normal'}
+      style={(session.kind === 'mode' && (session.mode === 'learn' || session.mode === 'review')) || session.kind === 'school' ? 'learn' : session.kind === 'mode' && session.mode === 'survival' ? 'survival' : 'normal'}
       onDone={(r: QuizResult) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec, from)}
     />
   );

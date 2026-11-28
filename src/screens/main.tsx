@@ -218,6 +218,7 @@ export function Home() {
   const missions = dailyMissions(p);
   const misDone = missions.filter((m) => m.value >= m.goal).length;
   const nextAch = ACHIEVEMENTS.find((a) => !p.achievements.includes(a.id));
+  const openMistakes = Object.values(p.mistakes ?? {}).filter((m) => m.r < 2).length;
   const quick = useMemo(() => {
     const plays = (g: GameId) => p.log.filter((a) => a.kind === 'free' && a.ref === g).length;
     return [...EXPLORE_GAMES, ...LOGIC_GAMES, ...PUZZLE_GAMES].filter((g, i, a) => a.indexOf(g) === i).sort((x, y) => plays(x) - plays(y)).slice(0, 6);
@@ -319,6 +320,26 @@ export function Home() {
         </div>
         <span className="text-2xl text-slate-400">›</span>
       </Card>
+
+      {/* Məktəbli dünyası */}
+      <Card onClick={() => go({ name: 'school' })} className="mt-3 flex items-center gap-4 !bg-emerald-50">
+        <IconTile emoji="🎒" tint="bg-white" />
+        <div className="flex-1">
+          <div className="text-lg font-black text-ink">{t('school')}</div>
+          <div className="text-sm font-bold text-muted">{t('schoolSub')}</div>
+        </div>
+        <span className="text-2xl text-slate-400">›</span>
+      </Card>
+      {openMistakes > 0 && (
+        <Card onClick={() => go({ name: 'mistakes' })} className="mt-3 flex items-center gap-4 !bg-amber-50">
+          <IconTile emoji="🔁" tint="bg-white" />
+          <div className="flex-1">
+            <div className="font-black text-ink">{t('mistakesTitle')}</div>
+            <div className="text-sm font-bold text-muted">{t('mistakesSub', { n: openMistakes })}</div>
+          </div>
+          <span className="text-2xl text-slate-400">›</span>
+        </Card>
+      )}
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Tile emoji="📚" title={t('categories')} tint="!bg-white" onClick={() => go({ name: 'categories' })} />

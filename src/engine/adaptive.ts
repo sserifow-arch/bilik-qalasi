@@ -54,7 +54,13 @@ export function applyAdaptive(p: Profile, q: Question, ok: boolean, sec: number,
     review = review.filter((id) => id !== q.id);
     if (!ok) review = [...review, q.id].slice(-30);
   }
-  return { ...p, skill, review };
+  // səhvlər: generasiya olunan suallar alt mövzu ilə saxlanılır (oxşarı yenidən yaradılır)
+  const mk = q.gen ? `gen:${q.sub}` : q.id;
+  const prev = p.mistakes?.[mk];
+  let mistakes = p.mistakes ?? {};
+  if (!ok) mistakes = { ...mistakes, [mk]: { cat: q.cat, sub: q.sub, w: (prev?.w ?? 0) + 1, r: 0, at: Date.now(), ...(q.gen ? { gen: true } : {}) } };
+  else if (prev) mistakes = { ...mistakes, [mk]: { ...prev, r: prev.r + 1, at: Date.now() } };
+  return { ...p, skill, review, mistakes };
 }
 
 /** Səviyyəni sözlə ifadə etmək üçün (valideyn bölməsi) */
