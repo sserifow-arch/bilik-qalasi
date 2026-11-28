@@ -6,6 +6,7 @@ import { GameHost, QuizHost, ResultScreen } from './screens/play';
 import { Achievements, Leaderboard, Weekly, useChampionCheck } from './screens/compete';
 import { Help, Parent, ProfileScreen, Settings } from './screens/parent';
 import { ModesScreen } from './screens/modes';
+import { CountryScreen, Passport } from './screens/travel';
 
 const NO_PROFILE = new Set(['welcome', 'lang', 'register', 'profiles']);
 /** Hər marşrut obyektinə sabit açar (yeni oyun = yeni komponent, amma yenidən render zamanı vəziyyət qorunur) */
@@ -48,6 +49,8 @@ function Router() {
     case 'settings': return <Settings />;
     case 'help': return <Help />;
     case 'modes': return <ModesScreen />;
+    case 'passport': return <Passport />;
+    case 'country': return <CountryScreen id={route.id} />;
   }
 }
 

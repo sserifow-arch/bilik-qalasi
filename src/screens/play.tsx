@@ -4,8 +4,10 @@ import type { Category, Profile, Question } from '../lib/types';
 import { CATEGORIES, DIFF_BAND, ageGroupOf, groupIndex } from '../lib/types';
 import { pickQuestions } from '../engine/select';
 import { targetDiff } from '../engine/adaptive';
+import { LIVE } from '../engine/select';
+import { TRAVEL_BY_ID, stampKey } from '../data/travel';
 import { genMath, genPattern, genSequence } from '../engine/generators';
-import { clamp, dateKey, hashStr, mulberry32, weekKey } from '../lib/util';
+import { clamp, dateKey, hashStr, mulberry32, shuffle, weekKey } from '../lib/util';
 import { WORLD, stagesOf, starsFromScore, GAME_EMOJI, type GameId } from '../data/worlds';
 import { QuizRunner, type QuizResult } from '../components/QuizRunner';
 import { Btn, Card, Confetti, Screen, Stars, TopBar } from '../components/ui';
@@ -71,6 +73,11 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
     const n = def.kind === 'game' ? 6 : def.n;
     return { qs: pickQuestions({ profile: p, cats: w.cats, n, d, rng, filter: w.filter }), timer: def.kind === 'boss' ? [0, 30, 25, 20][groupIndex(g)] : 0, tf: def.kind === 'boss' ? 0.3 : 0, seed };
   }
+  if (s.kind === 'country') {
+    // pasport möhürü: yalnız bu ölkəyə aid və uşağın yaşına uyğun suallar
+    const pool = LIVE.filter((q) => q.ages.includes(g) && (s.id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(s.id)));
+    return { qs: shuffle(rng, pool).slice(0, 5), timer: 0, tf: 0, seed };
+  }
   if (s.kind === 'mode') {
     const cats: Category[] = s.cat ? [s.cat] : CATEGORIES;
     const timerByAge = [30, 25, 20, 20][groupIndex(g)];
@@ -89,6 +96,7 @@ export function sessionTitle(s: Session, t: (k: StrKey, p?: Record<string, strin
   if (s.kind === 'daily') return t('dailyTask');
   if (s.kind === 'weekly') return t('weeklyQuiz');
   if (s.kind === 'free') return t(gameTitleKey(s.game));
+  if (s.kind === 'country') return `${TRAVEL_BY_ID[s.id]?.flag ?? ''} ${L(TRAVEL_BY_ID[s.id]?.name ?? s.id)}`;
   if (s.kind === 'mode') return t(('mode_' + s.mode) as StrKey) + (s.cat ? ' · ' + t(('cat_' + s.cat) as StrKey) : s.n ? ' · ' + t('nQuestions', { n: s.n }) : '');
   const def = stagesOf(WORLD[s.worldId])[s.idx];
   return `${L(WORLD[s.worldId].name)} · ${def.kind === 'boss' ? t('boss') : t('stage', { n: s.idx + 1 })}`;
@@ -99,7 +107,7 @@ function useFinish() {
   const { replace, stage, award, updateProfile, setData, t, pushToast } = useStore();
   const p = useProfile();
   return (s: Session, ok: number, n: number, score: number, sec: number) => {
-    const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : 'weekly';
+    const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : s.kind === 'country' ? s.id : 'weekly';
     updateProfile((x) => ({
       ...x,
       stats: { ...x.stats, games: x.stats.games + 1 },
@@ -107,6 +115,7 @@ function useFinish() {
       records: s.kind === 'mode' && s.mode === 'survival' ? { ...x.records, survival: Math.max(x.records.survival, ok) } : x.records,
     }));
     const today = dateKey();
+    if (s.kind === 'country' && score >= 0.6) award(stampKey(s.id), { coins: 10, xp: 20 }, { emoji: '🛂', title: t('stampGot') });
     // çağırış: gündə bir dəfə, nəticə 70%-dən yuxarıdırsa bonus
     if (s.kind === 'mode' && s.mode === 'challenge' && score >= 0.7) award(`challenge:${today}`, { coins: 15, xp: 30 }, { emoji: '⚡', title: t('mode_challenge') });
     if (s.kind === 'mode' && s.mode === 'survival' && ok > p.records.survival && ok >= 3) pushToast({ emoji: '🔥', title: t('newRecord'), sub: String(ok) });

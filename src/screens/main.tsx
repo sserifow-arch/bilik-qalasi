@@ -6,6 +6,7 @@ import { msToWeekEnd, weekKey } from '../lib/util';
 import { AVATARS } from '../data/cosmetics';
 import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES } from '../data/worlds';
 import { LIVE as BANK } from '../engine/select';
+import { TRAVEL, stampsOf } from '../data/travel';
 import { Avatar, Brainy, Btn, Card, Pill, Progress, Screen, Section, Stars, TopBar } from '../components/ui';
 import { Logo, Mascot } from '../components/Mascot';
 import { gameTitleKey } from './play';
@@ -14,8 +15,8 @@ import { sfx } from '../lib/sound';
 
 const FLAG: Record<Lang, string> = { az: '🇦🇿', ru: '🇷🇺', en: '🇬🇧' };
 const LANG_NAME: Record<Lang, string> = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };
-const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤' };
-export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', math: '!bg-violet-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
+const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', world: '🧳', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤' };
+export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', world: '!bg-orange-50', math: '!bg-violet-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
 
 /* ---------------- Açılış / qarşılama ---------------- */
 export function Welcome() {
@@ -247,6 +248,16 @@ export function Home() {
         <Tile emoji="🧠" title={t('logicGames')} tint="!bg-rose-100" onClick={() => go({ name: 'games', kind: 'logic' })} />
         <Tile emoji="🧩" title={t('puzzleWorld')} tint="!bg-teal-100" onClick={() => go({ name: 'games', kind: 'puzzle' })} />
       </div>
+
+      {/* Dünya pasportu */}
+      <Card onClick={() => go({ name: 'passport' })} className="mt-3 flex items-center gap-4">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-orange-50 text-3xl">🧳</span>
+        <div className="flex-1">
+          <div className="text-lg font-black text-slate-800">{t('passport')}</div>
+          <div className="text-sm font-bold text-slate-500">{t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })}</div>
+        </div>
+        <span className="text-2xl text-slate-400">›</span>
+      </Card>
 
       {/* Oyun rejimləri */}
       <Card onClick={() => go({ name: 'modes' })} className="mt-3 flex items-center gap-4">

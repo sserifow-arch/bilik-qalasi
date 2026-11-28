@@ -11,6 +11,7 @@ import type { StrKey } from '../i18n/strings';
 import { insights, period, type Period } from '../lib/insights';
 import { skillLevel } from '../engine/adaptive';
 import { WORLD } from '../data/worlds';
+import { TRAVEL_BY_ID } from '../data/travel';
 import { FLAG, LANG_NAME } from './main';
 import { sfx } from '../lib/sound';
 
@@ -496,5 +497,6 @@ function activityName(kind: string, ref: string, t: (k: StrKey, p?: Record<strin
   if (kind === 'weekly') return '🏆 ' + t('weeklyQuiz');
   if (kind === 'mode') return '🎯 ' + t(('mode_' + ref) as StrKey);
   if (kind === 'free') return '🧩 ' + t(('g_' + ref) as StrKey);
+  if (kind === 'country') return '🛂 ' + (TRAVEL_BY_ID[ref] ? `${TRAVEL_BY_ID[ref].flag} ${L(TRAVEL_BY_ID[ref].name)}` : ref);
   return ref;
 }

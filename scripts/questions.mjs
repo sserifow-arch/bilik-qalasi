@@ -22,15 +22,15 @@ const DRAFTS = join(root, 'content/drafts');
 const OUT = join(root, 'src/data/questions');
 const IMG_DIR = join(root, 'public/img');
 
-export const CATS = ['general', 'azerbaijan', 'math', 'logic', 'colors', 'time', 'language'];
+export const CATS = ['general', 'azerbaijan', 'world', 'math', 'logic', 'colors', 'time', 'language'];
 const RANGE = { a: [4, 6], b: [7, 9], c: [10, 12], d: [13, 15] };
 /** Yaş qrupuna icazə verilən çətinlik aralığı (src/lib/types.ts ilə eyni) */
 const BAND = { a: [1, 3], b: [1, 4], c: [2, 5], d: [2, 5] };
-const OBJ = { general: 'knowledge', azerbaijan: 'culture', math: 'numeracy', logic: 'reasoning', colors: 'visual', time: 'time', language: 'language' };
+const OBJ = { world: 'geography', general: 'knowledge', azerbaijan: 'culture', math: 'numeracy', logic: 'reasoning', colors: 'visual', time: 'time', language: 'language' };
 const SUB = {
   anm: 'animals', brd: 'birds', plt: 'plants', nat: 'nature', bdy: 'body', spc: 'space', pln: 'planets', sci: 'science', geo: 'geography', cty: 'countries', his: 'history', tec: 'technology',
   frt: 'fruits_vegetables', obj: 'everyday_objects', phy: 'physics', bio: 'biology', chm: 'chemistry', fin: 'financial_literacy', ai: 'artificial_intelligence', cs: 'computer_science',
-  flg: 'flag', grb: 'coat_of_arms', him: 'anthem', bak: 'baku', cit: 'cities', reg: 'regions', hol: 'holidays', mon: 'monuments', foo: 'cuisine', cul: 'culture', krb: 'karabakh', csp: 'caspian', nbr: 'neighbours', per: 'people', sym: 'symbols',
+  wld: 'landmarks', flg: 'flag', grb: 'coat_of_arms', him: 'anthem', bak: 'baku', cit: 'cities', reg: 'regions', hol: 'holidays', mon: 'monuments', foo: 'cuisine', cul: 'culture', krb: 'karabakh', csp: 'caspian', nbr: 'neighbours', per: 'people', sym: 'symbols',
   mth: 'word_problems', lgc: 'reasoning', cmp: 'comparison', col: 'colours', shp: 'shapes', tim: 'calendar', lng: 'vocabulary', eng: 'english',
 };
 const TYPES = ['mc', 'tf', 'image', 'calc', 'sequence', 'word'];
@@ -79,7 +79,7 @@ export function parseLine(line, cat, where, defaultStatus) {
     a: 0,
     e: tri(e, where),
     ...(ex.hint ? { hint: tri(ex.hint, where) } : {}),
-    tags: ex.tags ? ex.tags.split(',').map((x) => x.trim()).filter(Boolean) : [cat, ex.sub ?? SUB[prefix] ?? cat],
+    tags: [...new Set([cat, ex.sub ?? SUB[prefix] ?? cat, ...(ex.tags ? ex.tags.split(',').map((x) => x.trim()).filter(Boolean) : [])])],
     obj: ex.obj ?? OBJ[cat],
     time: ex.time ? Number(ex.time) : 15 + diff * 5,
     pts: diff * 10,

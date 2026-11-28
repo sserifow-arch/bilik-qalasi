@@ -139,6 +139,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'daily_3', emoji: '📅', coins: 30, test: (p) => Object.keys(p.awarded).filter((k) => k.startsWith('daily:')).length >= 3 },
   { id: 'world_done', emoji: '🏰', coins: 50, test: (p) => Object.entries(p.stages).some(([k, v]) => k.endsWith(':boss') && v > 0) },
   { id: 'level_5', emoji: '⭐', coins: 30, test: (p) => levelOf(p.xp).level >= 5 },
+  { id: 'traveller', emoji: '🧳', coins: 30, test: (p) => Object.keys(p.awarded).filter((k) => k.startsWith('stamp:')).length >= 5 },
+  { id: 'explorer', emoji: '🌍', coins: 100, test: (p) => Object.keys(p.awarded).filter((k) => k.startsWith('stamp:')).length >= 15 },
   { id: 'week_champ', emoji: '🏆', coins: 100, test: (p) => p.badges.includes('week_champ') },
 ];
 

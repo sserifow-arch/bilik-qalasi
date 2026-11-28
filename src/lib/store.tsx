@@ -28,7 +28,9 @@ export type Route =
   | { name: 'parent' }
   | { name: 'settings' }
   | { name: 'help' }
-  | { name: 'modes' };
+  | { name: 'modes' }
+  | { name: 'passport' }
+  | { name: 'country'; id: string };
 
 /** Oyun sessiyasının mənbəyi — nəticə harada qeyd olunacağını müəyyən edir */
 export type Session =
@@ -37,7 +39,8 @@ export type Session =
   | { kind: 'daily'; part: 'logic' | 'math' | 'general' | 'puzzle' }
   | { kind: 'weekly' }
   | { kind: 'free'; game: GameId }
-  | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category };
+  | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category }
+  | { kind: 'country'; id: string };
 
 /** Oyun rejimləri: öyrənmə (təzyiqsiz, ipucu), sürətli viktorina, çağırış (daha çətin, vaxtlı), sağ qalma (ilk səhvə qədər) */
 export type PlayMode = 'learn' | 'quick' | 'challenge' | 'survival';
@@ -118,6 +121,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const profile = data.profiles.find((p) => p.id === data.activeId) ?? null;
   const lang: Lang = profile?.lang ?? data.lastLang;
+  // Böyük hərflərin düzgün çevrilməsi üçün (az: «İ», en: «I»)
+  useEffect(() => {
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  }, [lang]);
   const t = useCallback((k: StrKey, p?: Record<string, string | number>) => tr(lang, k, p), [lang]);
   const L = useCallback((o: T3 | string) => (typeof o === 'string' ? o : o[lang] ?? o.en), [lang]);
 
