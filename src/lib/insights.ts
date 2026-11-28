@@ -71,6 +71,14 @@ export function insights(p: Profile, today = dateKey()): Insight[] {
   // hazır olduğu çağırış
   const ready = cats.find((x) => x.r >= 0.85 && skillLevel(p, x.c) === 2);
   if (ready) out.push({ emoji: '⚡', key: 'insChallenge', params: { cat: 'cat_' + ready.c }, cat: ready.c });
+  // kəşflər
+  const from = Date.parse(addDays(today, -6) + 'T00:00:00');
+  const stamps = Object.entries(p.awarded).filter(([k]) => k.startsWith('stamp:'));
+  const weekStamps = stamps.filter(([, v]) => v >= from).length;
+  if (weekStamps > 0) out.push({ emoji: '🌍', key: 'insCountriesWeek', params: { n: weekStamps } });
+  else if (stamps.length === 0) out.push({ emoji: '🧭', key: 'insTryExplore' });
+  const games = p.log.filter((a) => a.kind === 'free');
+  if (games.length && !games.some((a) => a.ref === 'detective')) out.push({ emoji: '🔎', key: 'insTryDetective' });
   if (p.review.length >= 3) out.push({ emoji: '🔁', key: 'insReview', params: { n: p.review.length } });
   return out;
 }

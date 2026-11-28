@@ -44,3 +44,15 @@ button {
 .bk-pulse { animation: bk-pulse 1.6s ease-in-out infinite; }
 @keyframes bk-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 200, 61, 0.55); } }
 .bk-silhouette { filter: brightness(0) opacity(0.75); }
+
+/* Pəncərələr */
+.bk-fade { animation: bk-fade 0.2s ease both; }
+@keyframes bk-fade { from { opacity: 0; } }
+.bk-sheet { animation: bk-sheet 0.28s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes bk-sheet { from { transform: translateY(100%); } }
+/* Kart və düymə toxunuşu */
+.bk-tap:active { transform: scale(0.97); }
+/* Hərəkətə həssas istifadəçilər üçün animasiyaları söndür */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

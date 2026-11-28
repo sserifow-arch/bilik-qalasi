@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useProfile, useStore } from '../lib/store';
 import { AGE_GROUPS, CATEGORIES, LANGS, MAX_AGE, MIN_AGE, ageGroupOf, type Lang } from '../lib/types';
-import { levelOf, newProfile, dailyComplete, DAILY_TARGET, minutesToday } from '../lib/progress';
+import { levelOf, newProfile, dailyComplete, DAILY_TARGET, minutesToday, ACHIEVEMENTS } from '../lib/progress';
+import { dailyDiscovery } from '../lib/discovery';
+import { dailyMissions, weeklyMission, MISSION_REWARD, WEEKLY_REWARD } from '../lib/missions';
 import { msToWeekEnd, weekKey } from '../lib/util';
 import { AVATARS } from '../data/cosmetics';
-import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES } from '../data/worlds';
+import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES, EXPLORE_GAMES, type GameId } from '../data/worlds';
 import { LIVE as BANK } from '../engine/select';
 import { TRAVEL, stampsOf } from '../data/travel';
 import { Avatar, Brainy, Btn, Card, Pill, Progress, Screen, Section, Stars, TopBar } from '../components/ui';
@@ -177,14 +179,20 @@ export function Home() {
   const { t, go, data, L } = useStore();
   const p = useProfile();
   const lv = levelOf(p.xp);
-  const d = p.daily;
-  const dailyParts = (Math.min(d.logic, 5) + Math.min(d.math, 5) + Math.min(d.general, 5) + (d.puzzle ? 5 : 0)) / 20;
   const played = (data.weekly[weekKey()] ?? []).some((e) => e.pid === p.id);
   const left = msToWeekEnd();
-  const g = ageGroupOf(p.age);
   const nextWorld = WORLDS.findIndex((w, i) => worldOpen(p.stages, i) && stagesOf(w).some((s) => !(p.stages[s.id] > 0)));
   const nw = WORLDS[Math.max(0, nextWorld)];
   const limit = data.dailyLimit && minutesToday(p) >= data.dailyLimit;
+  const disc = useMemo(() => dailyDiscovery(p), [p.id, p.age]);
+  const discDone = !!p.awarded[disc.key];
+  const missions = dailyMissions(p);
+  const misDone = missions.filter((m) => m.value >= m.goal).length;
+  const nextAch = ACHIEVEMENTS.find((a) => !p.achievements.includes(a.id));
+  const quick = useMemo(() => {
+    const plays = (g: GameId) => p.log.filter((a) => a.kind === 'free' && a.ref === g).length;
+    return [...EXPLORE_GAMES, ...LOGIC_GAMES, ...PUZZLE_GAMES].filter((g, i, a) => a.indexOf(g) === i).sort((x, y) => plays(x) - plays(y)).slice(0, 6);
+  }, [p.log.length]);
   const greet = useMemo(() => {
     const h = new Date().getHours();
     return h < 12 ? '☀️' : h < 18 ? '🌤️' : '🌙';
@@ -194,7 +202,7 @@ export function Home() {
     <Screen>
       <header className="flex items-center gap-3 pb-3 pt-[calc(env(safe-area-inset-top)+14px)]">
         <button onClick={() => go({ name: 'profile' })} aria-label={t('profile')}>
-          <Avatar emoji={p.avatar} equipped={p.equipped} size={56} />
+          <Avatar emoji={p.avatar} equipped={p.equipped} size={54} />
         </button>
         <div className="min-w-0 flex-1">
           <div className="truncate text-xl font-black text-slate-800">
@@ -205,53 +213,79 @@ export function Home() {
             <Progress value={lv.progress} className="h-2 flex-1" />
           </div>
         </div>
-        <button onClick={() => go({ name: 'settings' })} aria-label={t('settings')} className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-xl shadow-sm">
-          ⚙️
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <Pill className="!py-1">🪙 {p.coins}</Pill>
+          {p.streak.count > 0 && <span className="text-xs font-black text-orange-600">🔥 {p.streak.count}</span>}
+        </div>
       </header>
-      <div className="flex flex-wrap gap-2">
-        <Pill>⭐ {p.stars}</Pill>
-        <Pill>🪙 {p.coins}</Pill>
-        <Pill>XP {p.xp}</Pill>
-        {p.streak.count > 0 && <Pill className="!text-orange-600">🔥 {t('streak', { n: p.streak.count })}</Pill>}
+
+      {limit ? <Card className="mb-3 !bg-emerald-50 text-center font-extrabold text-emerald-800">{t('limitReached')}</Card> : null}
+
+      {/* Əsas kart: macəraya davam */}
+      <div className="bk-pop relative overflow-hidden rounded-[30px] bg-violet-600 p-5 text-white shadow-[0_10px_30px_rgba(91,60,200,.35)]">
+        <span className="pointer-events-none absolute -right-4 -top-6 text-[120px] opacity-20" aria-hidden>
+          {nw.emoji}
+        </span>
+        <p className="text-sm font-extrabold opacity-90">{t('heroAsk')}</p>
+        <h2 className="mt-1 text-2xl font-black leading-tight">{L(nw.name)}</h2>
+        <p className="text-sm font-bold opacity-80">
+          ⭐ {stagesOf(nw).reduce((s, x) => s + (p.stages[x.id] ?? 0), 0)} / {stagesOf(nw).length * 3}
+        </p>
+        <Btn kind="accent" className="mt-4 w-full" onClick={() => go({ name: 'world', id: nw.id })}>
+          ▶ {t('continueAdventure')}
+        </Btn>
       </div>
 
-      {limit ? (
-        <Card className="mt-4 !bg-emerald-50 text-center font-extrabold text-emerald-800">{t('limitReached')}</Card>
-      ) : null}
-
-      {/* Günün tapşırığı */}
-      <Card onClick={() => go({ name: 'daily' })} className="mt-4 overflow-hidden !p-0">
-        <div className="flex items-center gap-4 bg-amber-100 p-4">
-          <span className="text-5xl">📅</span>
-          <div className="flex-1">
-            <div className="text-lg font-black text-amber-950">{t('dailyTask')}</div>
-            <Progress value={dailyParts} className="mt-2 !bg-white" color="bg-amber-400" />
-          </div>
-          <span className="text-2xl font-black text-amber-950">{d.claimed ? '✅' : `${Math.round(dailyParts * 100)}%`}</span>
-        </div>
-      </Card>
-
-      {/* Öyrənməyə davam et — macəra xəritəsi */}
-      <Card onClick={() => go({ name: 'world', id: nw.id })} className="mt-3 flex items-center gap-4">
-        <span className={`grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br text-4xl ${nw.grad}`}>{nw.emoji}</span>
-        <div className="flex-1">
-          <div className="text-xs font-black uppercase tracking-wide text-slate-500">{t('continueLearning')}</div>
-          <div className="text-lg font-black text-slate-900">{L(nw.name)}</div>
-        </div>
-        <span className="text-3xl">▶️</span>
-      </Card>
-
+      {/* Günün kəşfi + missiyalar */}
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile emoji="🗺️" title={t('adventure')} tint="!bg-violet-100" onClick={() => go({ name: 'map' })} />
-        <Tile emoji="📚" title={t('categories')} tint="!bg-sky-100" onClick={() => go({ name: 'categories' })} />
-        <Tile emoji="🧠" title={t('logicGames')} tint="!bg-rose-100" onClick={() => go({ name: 'games', kind: 'logic' })} />
-        <Tile emoji="🧩" title={t('puzzleWorld')} tint="!bg-teal-100" onClick={() => go({ name: 'games', kind: 'puzzle' })} />
+        <Card onClick={() => go({ name: 'discovery' })} className="flex min-h-[150px] flex-col justify-between !bg-amber-50">
+          <div className="flex items-start justify-between">
+            <span className="text-5xl">{discDone ? disc.emoji : '🌟'}</span>
+            {discDone && <span className="text-lg">✅</span>}
+          </div>
+          <span>
+            <span className="block font-black leading-tight text-slate-800">{t('discovery')}</span>
+            <span className="text-xs font-bold text-slate-600">{discDone ? L(disc.title) : t('discoveryNew')}</span>
+          </span>
+        </Card>
+        <Card onClick={() => go({ name: 'daily' })} className="flex min-h-[150px] flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <span className="text-5xl">🎯</span>
+            <span className="rounded-full bg-violet-50 px-2 py-0.5 text-sm font-black text-violet-700">
+              {misDone}/{missions.length}
+            </span>
+          </div>
+          <span>
+            <span className="block font-black leading-tight text-slate-800">{t('missions')}</span>
+            <span className="mt-1 flex gap-1">
+              {missions.map((m) => (
+                <span key={m.id} className={`h-1.5 flex-1 rounded-full ${m.value >= m.goal ? 'bg-emerald-500' : 'bg-violet-100'}`} />
+              ))}
+            </span>
+          </span>
+        </Card>
       </div>
 
-      {/* Dünya pasportu */}
-      <Card onClick={() => go({ name: 'passport' })} className="mt-3 flex items-center gap-4">
-        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-orange-50 text-3xl">🧳</span>
+      {/* Sürətli oyunlar */}
+      <div className="mb-2 mt-5 flex items-center justify-between px-1">
+        <h2 className="text-lg font-black text-slate-800">{t('quickGames')}</h2>
+        <button onClick={() => go({ name: 'gameshub' })} className="text-sm font-black text-violet-600">
+          {t('seeAll')} ›
+        </button>
+      </div>
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+        {quick.map((g, i) => (
+          <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="!w-[128px] shrink-0 snap-start !p-3">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-violet-50 text-3xl">{GAME_EMOJI[g]}</span>
+            <span className="mt-2 block text-sm font-black leading-tight text-slate-800">{t(gameTitleKey(g))}</span>
+            {i === 0 && <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-700">{t('recommended')}</span>}
+          </Card>
+        ))}
+      </div>
+
+      {/* Dünyanı kəşf et */}
+      <Card onClick={() => go({ name: 'passport' })} className="mt-3 flex items-center gap-4 !bg-sky-50">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-3xl">🌍</span>
         <div className="flex-1">
           <div className="text-lg font-black text-slate-800">{t('passport')}</div>
           <div className="text-sm font-bold text-slate-500">{t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })}</div>
@@ -259,35 +293,32 @@ export function Home() {
         <span className="text-2xl text-slate-400">›</span>
       </Card>
 
-      {/* Oyun rejimləri */}
-      <Card onClick={() => go({ name: 'modes' })} className="mt-3 flex items-center gap-4">
-        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-3xl">🎯</span>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Tile emoji="📚" title={t('categories')} tint="!bg-white" onClick={() => go({ name: 'categories' })} />
+        <Tile emoji="🎯" title={t('modes')} tint="!bg-white" small={t('modesShort')} onClick={() => go({ name: 'modes' })} />
+      </div>
+
+      {/* Həftənin viktorinası */}
+      <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-violet-50 text-3xl">🏆</span>
         <div className="flex-1">
-          <div className="text-lg font-black text-slate-800">{t('modes')}</div>
-          <div className="text-sm font-bold text-slate-500">{t('modesSub')}</div>
+          <div className="font-black text-slate-800">{t('weeklyQuiz')}</div>
+          <div className="text-sm font-bold text-slate-500">{played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
         </div>
         <span className="text-2xl text-slate-400">›</span>
       </Card>
 
-      {/* Həftənin viktorinası */}
-      <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4 !bg-violet-600 text-white">
-        <span className="text-5xl">🏆</span>
-        <div className="flex-1">
-          <div className="text-lg font-black">{t('weeklyQuiz')}</div>
-          <div className="text-sm font-bold opacity-90">{played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
-        </div>
-      </Card>
-
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile emoji="🏅" title={t('achievements')} tint="!bg-amber-50" small={`${p.achievements.length}`} onClick={() => go({ name: 'achievements' })} />
-        <Tile emoji="🥇" title={t('winners')} tint="!bg-fuchsia-50" small={t('winnersSub')} onClick={() => go({ name: 'leaderboard' })} />
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-3">
-        <SmallBtn emoji="👤" label={t('profile')} onClick={() => go({ name: 'profile' })} />
-        <SmallBtn emoji="👨‍👩‍👧" label={t('parents')} onClick={() => go({ name: 'parent' })} />
-        <SmallBtn emoji="❓" label={t('help')} onClick={() => go({ name: 'help' })} />
-      </div>
+      {/* Növbəti nailiyyət */}
+      {nextAch && (
+        <Card onClick={() => go({ name: 'achievements' })} className="mt-3 flex items-center gap-4">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-3xl grayscale-[40%]">{nextAch.emoji}</span>
+          <div className="flex-1">
+            <div className="text-xs font-black uppercase tracking-wide text-slate-500">{t('nextAchievement')}</div>
+            <div className="font-black text-slate-800">{t(('a_' + nextAch.id) as StrKey)}</div>
+          </div>
+          <span className="text-sm font-black text-amber-600">+{nextAch.coins} 🪙</span>
+        </Card>
+      )}
     </Screen>
   );
 }
@@ -495,9 +526,57 @@ export function Daily() {
           🎁 {t('dailyBonus')}
         </Btn>
       )}
+
+      {/* Missiyalar — irəliləyiş yalnız faktiki fəaliyyətdən */}
+      <h2 className="mb-2 mt-6 px-1 text-lg font-black text-slate-800">🎯 {t('missions')}</h2>
+      <div className="space-y-3">
+        {[...dailyMissions(p), weeklyMission(p)].map((m) => {
+          const done = m.value >= m.goal;
+          const claimed = !!p.awarded[m.claimKey];
+          const weekly = m.id.startsWith('w_');
+          const route = MISSION_ROUTE[m.id];
+          return (
+            <Card key={m.id} onClick={!done && route ? () => go(route) : undefined} className="flex items-center gap-4">
+              <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${weekly ? 'bg-sky-100' : 'bg-violet-50'}`}>{claimed ? '✅' : m.emoji}</span>
+              <span className="min-w-0 flex-1">
+                {weekly && <span className="block text-[11px] font-black uppercase tracking-wide text-sky-600">{t('weeklyMission')}</span>}
+                <span className="block font-black leading-snug">{t(m.key, { n: m.goal })}</span>
+                <span className="mt-1 flex items-center gap-2">
+                  <Progress value={m.value / m.goal} className="flex-1" color={done ? 'bg-emerald-500' : 'bg-violet-400'} />
+                  <span className="text-xs font-black text-slate-500">
+                    {m.value}/{m.goal}
+                  </span>
+                </span>
+              </span>
+              {done && !claimed && (
+                <span
+                  role="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    award(m.claimKey, weekly ? WEEKLY_REWARD : MISSION_REWARD, { emoji: m.emoji, title: t('missionDone') });
+                  }}
+                  className="rounded-2xl bg-amber-400 px-3 py-2 text-sm font-black text-amber-950 shadow-[0_3px_0_#d08a00]"
+                >
+                  🎁 {t('claim')}
+                </span>
+              )}
+            </Card>
+          );
+        })}
+      </div>
     </Screen>
   );
 }
+
+const MISSION_ROUTE: Record<string, import('../lib/store').Route> = {
+  discover: { name: 'discovery' },
+  country: { name: 'passport' },
+  w_stamps: { name: 'passport' },
+  detective: { name: 'game', session: { kind: 'free', game: 'detective' }, game: 'detective' },
+  logic: { name: 'gameshub' },
+  learn: { name: 'modes' },
+  answer: { name: 'categories' },
+};
 
 export { FLAG, LANG_NAME, CAT_EMOJI };
 export const ALL_AGE_GROUPS = AGE_GROUPS;

@@ -7,6 +7,7 @@ import { Achievements, Leaderboard, Weekly, useChampionCheck } from './screens/c
 import { Help, Parent, ProfileScreen, Settings } from './screens/parent';
 import { ModesScreen } from './screens/modes';
 import { CountryScreen, Passport } from './screens/travel';
+import { AtlasScreen, DiscoveryScreen, GamesHub, TAB_NAMES, TabBar } from './screens/hub';
 
 const NO_PROFILE = new Set(['welcome', 'lang', 'register', 'profiles']);
 /** Hər marşrut obyektinə sabit açar (yeni oyun = yeni komponent, amma yenidən render zamanı vəziyyət qorunur) */
@@ -51,13 +52,22 @@ function Router() {
     case 'modes': return <ModesScreen />;
     case 'passport': return <Passport />;
     case 'country': return <CountryScreen id={route.id} />;
+    case 'gameshub': return <GamesHub />;
+    case 'atlas': return <AtlasScreen />;
+    case 'discovery': return <DiscoveryScreen />;
   }
+}
+
+function Tabs() {
+  const { ready, route, profile } = useStore();
+  return ready && profile && TAB_NAMES.has(route.name) ? <TabBar /> : null;
 }
 
 export default function App() {
   return (
     <StoreProvider>
       <Router />
+      <Tabs />
       <Toasts />
     </StoreProvider>
   );

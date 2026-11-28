@@ -16,15 +16,16 @@ import type { StrKey } from '../i18n/strings';
 import { FlagsGame, MatchGame, MemoryGame, SortGame, type GameProps } from '../games/pairs';
 import { DiffGame, FindGame, MazeGame, OrderGame, SlideGame } from '../games/boards';
 import { MissingGame, OddGame, ShadowGame } from '../games/rounds';
+import { DetectiveGame, MysteryGame } from '../games/explore';
 import { sfx } from '../lib/sound';
 
 const COMPONENT: Partial<Record<GameId, ComponentType<GameProps>>> = {
-  match: MatchGame, flags: FlagsGame, memory: MemoryGame, sort: SortGame, order: OrderGame, diff: DiffGame, find: FindGame, maze: MazeGame, slide: SlideGame, shadow: ShadowGame, odd: OddGame, missing: MissingGame,
+  match: MatchGame, flags: FlagsGame, memory: MemoryGame, sort: SortGame, order: OrderGame, diff: DiffGame, find: FindGame, maze: MazeGame, slide: SlideGame, shadow: ShadowGame, odd: OddGame, missing: MissingGame, detective: DetectiveGame, mystery: MysteryGame,
 };
 /** Sual əsaslı mini oyunlar */
 const QUIZ_GAMES: GameId[] = ['tf', 'riddle', 'sequence'];
 const HINT: Partial<Record<GameId, StrKey>> = {
-  match: 'h_match', flags: 'h_flags', memory: 'h_memory', sort: 'h_sort', order: 'h_order', diff: 'h_diff', maze: 'h_maze', slide: 'h_slide', shadow: 'h_shadow', odd: 'h_odd', missing: 'h_missing', sequence: 'h_sequence',
+  match: 'h_match', flags: 'h_flags', memory: 'h_memory', sort: 'h_sort', order: 'h_order', diff: 'h_diff', maze: 'h_maze', slide: 'h_slide', shadow: 'h_shadow', odd: 'h_odd', missing: 'h_missing', sequence: 'h_sequence', detective: 'h_detective', mystery: 'h_mystery',
 };
 
 export const gameTitleKey = (g: GameId) => ('g_' + (g === 'flags' ? 'flags' : g)) as StrKey;

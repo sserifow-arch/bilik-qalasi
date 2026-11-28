@@ -11,7 +11,8 @@ import type { StrKey } from '../i18n/strings';
 import { insights, period, type Period } from '../lib/insights';
 import { skillLevel } from '../engine/adaptive';
 import { WORLD } from '../data/worlds';
-import { TRAVEL_BY_ID } from '../data/travel';
+import { TRAVEL, TRAVEL_BY_ID, stampsOf } from '../data/travel';
+import { LANDMARKS, landmarksOf } from '../data/landmarks';
 import { FLAG, LANG_NAME } from './main';
 import { sfx } from '../lib/sound';
 
@@ -129,6 +130,7 @@ function ParentPanel() {
   return (
     <Screen>
       <TopBar title={t('parents')} />
+      <div className="mb-3 rounded-2xl bg-slate-800 px-4 py-3 text-sm font-bold leading-snug text-slate-100">🔒 {t('parentZone')}</div>
       {data.profiles.length > 1 && (
         <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
           {data.profiles.map((x) => (
@@ -147,6 +149,10 @@ function ParentPanel() {
             <Stat label={t('bestStreak')} value={`🔥 ${p.streak.best}`} />
             <Stat label={t('stagesDone')} value={`${stagesDone}/${totalStages}`} />
             <Stat label={t('level', { n: '' }).trim()} value={`${levelOf(p.xp).level} · XP ${p.xp}`} />
+            <Stat label={t('statCountries')} value={`🌍 ${stampsOf(p.awarded)}/${TRAVEL.length}`} />
+            <Stat label={t('statPlaces')} value={`🏛️ ${landmarksOf(p.awarded).length}/${LANDMARKS.length}`} />
+            <Stat label={t('statGames')} value={String(p.stats.games)} />
+            <Stat label={t('achievements')} value={`🏅 ${p.achievements.length}`} />
           </div>
           <Section title={t('periodTitle')}>
             <Card className="space-y-2">
@@ -382,7 +388,7 @@ export function Settings() {
 
 /* ---------------- Profil: avatarlar və aksesuarlar ---------------- */
 export function ProfileScreen() {
-  const { t, updateProfile, L, pushToast } = useStore();
+  const { t, updateProfile, L, pushToast, go, reset } = useStore();
   const p = useProfile();
   const lv = levelOf(p.xp);
   return (
@@ -402,6 +408,24 @@ export function ProfileScreen() {
           {p.badges.includes('week_champ') && <Pill>🏆 {t('champion')}</Pill>}
         </div>
       </Card>
+      <div className="mt-3 grid grid-cols-4 gap-2">
+        {(
+          [
+            ['🏅', 'achievements', { name: 'achievements' }],
+            ['👨‍👩‍👧', 'parents', { name: 'parent' }],
+            ['⚙️', 'settings', { name: 'settings' }],
+            ['❓', 'help', { name: 'help' }],
+          ] as const
+        ).map(([e, k, r]) => (
+          <Card key={k} onClick={() => go(r)} className="!p-3 text-center">
+            <div className="text-2xl">{e}</div>
+            <div className="mt-1 text-[11px] font-extrabold leading-tight text-slate-600">{t(k)}</div>
+          </Card>
+        ))}
+      </div>
+      <Btn kind="ghost" className="mt-3 w-full" onClick={() => reset({ name: 'profiles' })}>
+        👥 {t('switchProfile')}
+      </Btn>
       <Section title={t('avatars')}>
         <div className="grid grid-cols-5 gap-2">
           {AVATARS.map((a) => {

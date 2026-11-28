@@ -30,7 +30,10 @@ export type Route =
   | { name: 'help' }
   | { name: 'modes' }
   | { name: 'passport' }
-  | { name: 'country'; id: string };
+  | { name: 'country'; id: string }
+  | { name: 'gameshub' }
+  | { name: 'atlas' }
+  | { name: 'discovery' };
 
 /** Oyun sessiyasının mənbəyi — nəticə harada qeyd olunacağını müəyyən edir */
 export type Session =
@@ -63,6 +66,8 @@ interface Ctx {
   go: (r: Route) => void;
   back: () => void;
   reset: (r: Route) => void;
+  /** alt naviqasiya: ana səhifə + seçilmiş bölmə */
+  tab: (r: Route) => void;
   replace: (r: Route) => void;
   setData: (fn: (d: AppData) => AppData) => void;
   updateProfile: (fn: (p: Profile) => Profile) => void;
@@ -204,6 +209,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setStack([r]);
     window.scrollTo(0, 0);
   }, []);
+  const tab = useCallback((r: Route) => {
+    stopReading();
+    if (r.name === 'home') setStack([r]);
+    else {
+      try {
+        history.pushState({ n: Date.now() }, '');
+      } catch {
+        /* */
+      }
+      setStack([{ name: 'home' }, r]);
+    }
+    window.scrollTo(0, 0);
+  }, []);
   const replace = useCallback((r: Route) => {
     stopReading();
     setStack((s) => [...s.slice(0, -1), r]);
@@ -212,8 +230,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const route = stack[stack.length - 1];
   const value = useMemo<Ctx>(
-    () => ({ ready, data, profile, lang, t, L, route, go, back, reset, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast }),
-    [ready, data, profile, lang, t, L, route, go, back, reset, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast],
+    () => ({ ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast }),
+    [ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast],
   );
   return <C.Provider value={value}>{children}</C.Provider>;
 }

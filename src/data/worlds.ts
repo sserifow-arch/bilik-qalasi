@@ -1,7 +1,7 @@
 import type { Category, Question, T3 } from '../lib/types';
 
 export type GameId =
-  | 'tf' | 'match' | 'sort' | 'memory' | 'order' | 'sequence' | 'shadow' | 'diff' | 'slide' | 'flags' | 'maze' | 'riddle' | 'find' | 'odd' | 'missing';
+  | 'tf' | 'match' | 'sort' | 'memory' | 'order' | 'sequence' | 'shadow' | 'diff' | 'slide' | 'flags' | 'maze' | 'riddle' | 'find' | 'odd' | 'missing' | 'detective' | 'mystery';
 
 export interface World {
   id: string;
@@ -59,7 +59,9 @@ export function worldOpen(stages: Record<string, number>, wi: number): boolean {
 export const starsFromScore = (r: number) => (r >= 0.999 ? 3 : r >= 0.7 ? 2 : r >= 0.5 ? 1 : 0);
 
 export const GAME_EMOJI: Record<GameId, string> = {
-  tf: '✅', match: '🔗', sort: '🧺', memory: '🃏', order: '🔢', sequence: '🔁', shadow: '👤', diff: '🔍', slide: '🧩', flags: '🚩', maze: '🌀', riddle: '🧮', find: '👀', odd: '🔺', missing: '❔',
+  tf: '✅', match: '🔗', sort: '🧺', memory: '🃏', order: '🔢', sequence: '🔁', shadow: '👤', diff: '🔍', slide: '🧩', flags: '🚩', maze: '🌀', riddle: '🧮', find: '👀', odd: '🔺', missing: '❔', detective: '🔎', mystery: '🎁',
 };
 export const LOGIC_GAMES: GameId[] = ['sequence', 'odd', 'missing', 'maze', 'order', 'riddle', 'tf'];
+/** Kəşf oyunları */
+export const EXPLORE_GAMES: GameId[] = ['detective', 'flags', 'mystery'];
 export const PUZZLE_GAMES: GameId[] = ['slide', 'memory', 'match', 'sort', 'shadow', 'diff', 'find', 'flags'];
