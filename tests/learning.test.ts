@@ -87,3 +87,21 @@ describe('mövzu xəritəsi', () => {
     for (const q of BANK.filter((x) => x.steps)) for (const s of q.steps!) for (const l of LANGS) expect(s[l].length, q.id).toBeGreaterThan(2);
   });
 });
+
+describe('1-ci genişləndirmə partiyası', () => {
+  it('ingilis, rus, kimya və ədəbiyyat suallarında ipucu, qayda, nümunə və sinif var', () => {
+    const batch = BANK.filter((q) => ['english', 'russian', 'literature'].includes(q.sub) || /^chm1[1-7]$/.test(q.id));
+    expect(batch.length).toBe(39);
+    for (const q of batch) {
+      expect(q.hint && q.rule && q.example, q.id).toBeTruthy();
+      expect(q.grade, q.id).toBeGreaterThanOrEqual(1);
+      expect(q.check).toBe('team');
+    }
+  });
+  it('hər fənnin ən azı bir real sualı və ya hesablanan mövzusu var', () => {
+    for (const s of SUBJECTS) {
+      const n = BANK.filter((q) => s.subs.includes(q.sub)).length + s.topics.filter((x) => x.gen).length;
+      expect(n, s.id).toBeGreaterThan(0);
+    }
+  });
+});

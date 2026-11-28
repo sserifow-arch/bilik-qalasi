@@ -60,6 +60,17 @@ export function SchoolScreen() {
             {open.emoji} {L(open.name)} · {t('gradeN', { n: grade })}
           </h3>
           <p className="mt-1 text-center text-sm font-bold text-muted">{t('targetLine', { n: open.target })}</p>
+          {(() => {
+            const all = LIVE.filter((q) => open.subs.includes(q.sub));
+            const src = all.filter((q) => q.check === 'source').length;
+            const gens = open.topics.filter((x) => x.gen).length;
+            return (
+              <p className="mt-2 rounded-2xl bg-page px-3 py-2 text-center text-xs font-bold leading-snug text-muted">
+                {t('verifyLine', { all: all.length, src, team: all.length - src })}
+                {gens > 0 && <> · {t('computedLine', { n: gens })}</>}
+              </p>
+            );
+          })()}
           <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto">
             {open.topics.map((tp, k) => {
               const inGrade = grade >= tp.g[0] && grade <= tp.g[1];

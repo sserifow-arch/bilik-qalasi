@@ -132,6 +132,13 @@ export function validate(list) {
     const [amin] = RANGE[q.ages[0]];
     const amax = RANGE[q.ages[q.ages.length - 1]][1];
     if (q.age < amin || q.age > amax) errors.push(`${w}: tövsiyə olunan yaş ${q.age} yaş qruplarından kənardır`);
+    // sinif ↔ yaş qrupu uyğunluğu (sinif g → təxminən g+6 yaş)
+    if (q.grade) {
+      const ga = Math.min(15, q.grade + 6);
+      const gg = ga <= 6 ? 'a' : ga <= 9 ? 'b' : ga <= 12 ? 'c' : 'd';
+      if (!(q.grade >= 1 && q.grade <= 11)) errors.push(`${w}: sinif 1–11 olmalıdır`);
+      else if (!q.ages.includes(gg)) errors.push(`${w}: ${q.grade}-ci sinif «${gg}» yaş qrupuna düşür, amma suala aid deyil`);
+    }
     // şəkil
     if (!q.img) errors.push(`${w}: şəkil yoxdur`);
     else if (/\.(png|jpe?g|webp|svg)$/i.test(q.img) && !existsSync(join(IMG_DIR, q.img))) errors.push(`${w}: şəkil faylı tapılmadı (${q.img})`);

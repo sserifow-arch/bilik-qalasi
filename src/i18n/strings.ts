@@ -324,6 +324,8 @@ export const STR = S({
   mapCauNote: { az: 'Bu ölkə Qafqaz və ətrafındadır.', ru: 'Эта страна на Кавказе или рядом с ним.', en: 'This country is in or near the Caucasus.' },
   levelShort: { az: 'Səviyyə {n}', ru: 'Уровень {n}', en: 'Level {n}' },
   oncePerDay: { az: 'gündə bir dəfə', ru: 'раз в день', en: 'once a day' },
+  verifyLine: { az: 'Bazada {all} sual: {src} — mənbə linki ilə, {team} — daxili yoxlama (xarici mənbə hələ yoxdur)', ru: 'В базе {all} вопр.: {src} — со ссылкой на источник, {team} — внутренняя проверка (внешнего источника пока нет)', en: '{all} questions: {src} with a source link, {team} internally checked (no external source yet)' },
+  computedLine: { az: '{n} mövzuda cavab proqramla hesablanır', ru: 'в {n} темах ответ вычисляется программой', en: 'answers computed by the app in {n} topics' },
   school: { az: 'Məktəbli dünyası', ru: 'Школьный мир', en: 'School world' },
   schoolSub: { az: 'Siniflər üzrə fənlər, izahlı tapşırıqlar', ru: 'Предметы по классам, задания с объяснениями', en: 'Subjects by grade, tasks with explanations' },
   grade: { az: 'Sinif', ru: 'Класс', en: 'Grade' },

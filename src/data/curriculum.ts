@@ -64,7 +64,7 @@ export const SUBJECTS: Subject[] = [
     ],
   },
   {
-    id: 'literature', emoji: '📚', name: t('Ədəbiyyat', 'Литература', 'Literature'), target: 1000, subs: ['people'],
+    id: 'literature', emoji: '📚', name: t('Ədəbiyyat', 'Литература', 'Literature'), target: 1000, subs: ['people', 'literature'],
     topics: [
       { g: [1, 4], name: t('Nağıllar və uşaq şeirləri', 'Сказки и детские стихи', 'Fairy tales and children\'s poems') },
       { g: [5, 8], name: t('Azərbaycan klassikləri: Nizami, Füzuli', 'Классики Азербайджана: Низами, Физули', 'Azerbaijani classics: Nizami, Fuzuli') },
@@ -120,7 +120,7 @@ export const SUBJECTS: Subject[] = [
     ],
   },
   {
-    id: 'russian', emoji: '🇷🇺', name: t('Rus dili', 'Русский язык', 'Russian'), target: 1000, subs: [],
+    id: 'russian', emoji: '🇷🇺', name: t('Rus dili', 'Русский язык', 'Russian'), target: 1000, subs: ['russian'],
     topics: [
       { g: [1, 4], name: t('Əlifba və sadə sözlər', 'Алфавит и простые слова', 'Alphabet and simple words') },
       { g: [5, 11], name: t('Qrammatika və oxu', 'Грамматика и чтение', 'Grammar and reading') },
