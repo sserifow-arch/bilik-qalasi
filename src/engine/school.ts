@@ -28,6 +28,7 @@ interface Built {
   example: T3;
   img?: string;
 }
+const SUBS: Record<number, string> = { 2: '₂', 3: '₃', 5: '₅', 10: '' };
 const nums = (r: Rng, ans: number, k = 4, spread = 5, min = 0) => nearNumbers(r, ans, k, spread, min).filter((x) => x !== ans).slice(0, k - 1).map(same);
 
 export const SCHOOL_MATH: Topic[] = [
@@ -234,6 +235,90 @@ export const SCHOOL_MATH: Topic[] = [
         steps: [t(`Hansı ədədi özünə vursaq ${v} alınar?`, `Какое число в квадрате даёт ${v}?`, `Which number times itself makes ${v}?`), same(`${a} × ${a} = ${v}`)],
         rule: t('√a — kvadratı a-ya bərabər olan mənfi olmayan ədəddir.', '√a — неотрицательное число, квадрат которого равен a.', '√a is the non-negative number whose square is a.'),
         example: t('√81 = 9, çünki 9 × 9 = 81', '√81 = 9, потому что 9 × 9 = 81', '√81 = 9 because 9 × 9 = 81'),
+      };
+    },
+  },
+  {
+    id: 'm9-quad', grade: 9, name: t('Kvadrat tənliklər', 'Квадратные уравнения', 'Quadratic equations'),
+    make: (r) => {
+      const a = ri(r, 1, 9), b = ri(r, 1, 9), s = a + b, p = a * b;
+      const R = (x: number, y: number): T3 => ({ az: `${x} və ${y}`, ru: `${x} и ${y}`, en: `${x} and ${y}` });
+      return {
+        q: same(`x² − ${s}x + ${p} = 0`), ans: R(a, b), wrong: [R(-a, -b), R(a + 1, b - 1), R(s, p)].filter((w) => w.en !== `${a} and ${b}` && w.en !== `${b} and ${a}`), img: '⚖️',
+        e: same(`(x − ${a})(x − ${b}) = 0  →  x = ${a}, x = ${b}`),
+        steps: [t(`Cəmi ${s}, hasili ${p} olan iki ədəd axtarırıq (Viyet teoremi).`, `Ищем два числа с суммой ${s} и произведением ${p} (теорема Виета).`, `Find two numbers with sum ${s} and product ${p} (Vieta's formulas).`), same(`${a} + ${b} = ${s},  ${a} × ${b} = ${p}`), same(`(x − ${a})(x − ${b}) = 0`)],
+        rule: t('x² + px + q = 0 tənliyində köklərin cəmi −p, hasili q-dur (Viyet teoremi).', 'В уравнении x² + px + q = 0 сумма корней равна −p, произведение — q (теорема Виета).', 'For x² + px + q = 0 the roots add to −p and multiply to q (Vieta).'),
+        example: same('x² − 5x + 6 = 0  →  2 + 3 = 5, 2 × 3 = 6  →  x = 2, x = 3'),
+      };
+    },
+  },
+  {
+    id: 'm9-func', grade: 9, name: t('Xətti funksiya', 'Линейная функция', 'Linear functions'),
+    make: (r) => {
+      const k = ri(r, -5, 6) || 2, b = ri(r, -9, 9), x = ri(r, -4, 6), y = k * x + b;
+      return {
+        q: same(`y = ${k}x ${b < 0 ? '−' : '+'} ${Math.abs(b)},  x = ${x}  →  y = ?`), ans: same(y), wrong: [...new Set([k * x - b, y + k, k + x + b, y + 1, y - 1, -y])].filter((v) => v !== y).slice(0, 3).map(same), img: '📈',
+        e: same(`y = ${k} × (${x}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${y}`),
+        steps: [t(`x-in yerinə ${x} yazırıq.`, `Подставляем x = ${x}.`, `Substitute x = ${x}.`), same(`${k} × (${x}) = ${k * x}`), same(`${k * x} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${y}`)],
+        rule: t('y = kx + b funksiyasında k — meyl əmsalı, b — qrafikin Oy oxunu kəsdiyi nöqtədir.', 'В функции y = kx + b число k — угловой коэффициент, b — точка пересечения с осью Oy.', 'In y = kx + b, k is the slope and b is where the line crosses the y-axis.'),
+        example: same('y = 2x + 1,  x = 3  →  y = 7'),
+      };
+    },
+  },
+  {
+    id: 'm10-prob', grade: 10, name: t('Ehtimal', 'Вероятность', 'Probability'),
+    make: (r) => {
+      const red = ri(r, 1, 6), blue = ri(r, 1, 6), n = red + blue;
+      const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+      const d = g(red, n), f = (x: number, y: number) => same(`${x / g(x, y)}/${y / g(x, y)}`);
+      void d;
+      return {
+        q: t(`Qutuda ${red} qırmızı və ${blue} göy kürə var. Təsadüfən götürülən kürənin qırmızı olma ehtimalı nədir?`, `В коробке ${red} красных и ${blue} синих шаров. Какова вероятность вытащить красный?`, `A box has ${red} red and ${blue} blue balls. What is the probability of picking red?`),
+        ans: f(red, n), wrong: [f(blue, n), same(`${red}/${blue}`), same(`1/${n}`)], img: '🎲',
+        e: same(`P = ${red}/${n}${g(red, n) > 1 ? ` = ${red / g(red, n)}/${n / g(red, n)}` : ''}`),
+        steps: [t(`Bütün kürələr: ${red} + ${blue} = ${n}`, `Всего шаров: ${red} + ${blue} = ${n}`, `All balls: ${red} + ${blue} = ${n}`), t(`Əlverişli hallar (qırmızı): ${red}`, `Благоприятные исходы (красные): ${red}`, `Favourable outcomes (red): ${red}`), same(`P = ${red}/${n}`)],
+        rule: t('Ehtimal = əlverişli halların sayı ÷ bütün mümkün halların sayı.', 'Вероятность = число благоприятных исходов ÷ число всех исходов.', 'Probability = favourable outcomes ÷ all possible outcomes.'),
+        example: t('Zər atılanda 6 düşmə ehtimalı 1/6-dır.', 'Вероятность выпадения 6 на кубике — 1/6.', 'The chance of rolling a 6 on a die is 1/6.'),
+      };
+    },
+  },
+  {
+    id: 'm10-trig', grade: 10, name: t('Triqonometriya: xüsusi bucaqlar', 'Тригонометрия: особые углы', 'Trigonometry: special angles'),
+    make: (r) => {
+      const T: [string, string, string[]][] = [['sin 30°', '1/2', ['√3/2', '√2/2', '1']], ['cos 60°', '1/2', ['√3/2', '0', '1']], ['sin 90°', '1', ['0', '1/2', '√2/2']], ['cos 0°', '1', ['0', '1/2', '√3/2']], ['tg 45°', '1', ['0', '√3', '1/2']], ['sin 45°', '√2/2', ['1/2', '√3/2', '1']], ['cos 30°', '√3/2', ['1/2', '√2/2', '0']]];
+      const [q, a, w] = pick(r, T);
+      return {
+        q: same(`${q} = ?`), ans: same(a), wrong: w.map(same), img: '📐',
+        e: same(`${q} = ${a}`),
+        steps: [t('Xüsusi bucaqlar cədvəlini xatırlayırıq.', 'Вспоминаем таблицу особых углов.', 'Recall the table of special angles.'), same('sin 30° = cos 60° = 1/2;  sin 45° = cos 45° = √2/2;  sin 60° = cos 30° = √3/2')],
+        rule: t('sin α = cos(90° − α). tg α = sin α ÷ cos α.', 'sin α = cos(90° − α). tg α = sin α ÷ cos α.', 'sin α = cos(90° − α). tan α = sin α ÷ cos α.'),
+        example: same('tg 45° = sin 45° ÷ cos 45° = 1'),
+      };
+    },
+  },
+  {
+    id: 'm11-log', grade: 11, name: t('Loqarifm', 'Логарифм', 'Logarithms'),
+    make: (r) => {
+      const b = pick(r, [2, 3, 5, 10]), n = b === 2 ? ri(r, 2, 7) : ri(r, 2, 4), v = b ** n;
+      return {
+        q: same(`log${SUBS[b]} ${v} = ?`), ans: same(n), wrong: [n + 1, n - 1, v / b].filter((x) => x !== n && x > 0).map(same), img: '🔢',
+        e: same(`${b}${'⁰¹²³⁴⁵⁶⁷'[n]} = ${v}  →  log${SUBS[b]} ${v} = ${n}`),
+        steps: [t(`${b} ədədini hansı qüvvətə yüksəltsək ${v} alınar?`, `В какую степень возвести ${b}, чтобы получить ${v}?`, `To what power must ${b} be raised to get ${v}?`), same(`${Array(n).fill(b).join(' × ')} = ${v}`)],
+        rule: t('log_a b = c, əgər a^c = b.', 'log_a b = c, если a^c = b.', 'log_a b = c means a^c = b.'),
+        example: same('log₂ 8 = 3, 2³ = 8'),
+      };
+    },
+  },
+  {
+    id: 'm11-deriv', grade: 11, name: t('Törəmə', 'Производная', 'Derivatives'),
+    make: (r) => {
+      const a = ri(r, 2, 9), n = ri(r, 2, 5), c = a * n;
+      return {
+        q: same(`(${a}x${'⁰¹²³⁴⁵'[n]})′ = ?`), ans: same(`${c}x${n - 1 === 1 ? '' : '⁰¹²³⁴⁵'[n - 1]}`), wrong: [same(`${a}x${'⁰¹²³⁴⁵'[n - 1] === '¹' ? '' : '⁰¹²³⁴⁵'[n - 1]}`), same(`${c}x${'⁰¹²³⁴⁵'[n]}`), same(`${a + n}x${n - 1 === 1 ? '' : '⁰¹²³⁴⁵'[n - 1]}`)], img: '📈',
+        e: same(`(${a}x${'⁰¹²³⁴⁵'[n]})′ = ${a} × ${n} × x${'⁰¹²³⁴⁵'[n - 1] === '¹' ? '' : '⁰¹²³⁴⁵'[n - 1]} = ${c}x${n - 1 === 1 ? '' : '⁰¹²³⁴⁵'[n - 1]}`),
+        steps: [t(`Qüvvət göstəricisini (${n}) əmsala vururuq: ${a} × ${n} = ${c}`, `Умножаем коэффициент на показатель (${n}): ${a} × ${n} = ${c}`, `Multiply the coefficient by the power (${n}): ${a} × ${n} = ${c}`), t(`Göstəricini 1 azaldırıq: ${n} − 1 = ${n - 1}`, `Уменьшаем показатель на 1: ${n} − 1 = ${n - 1}`, `Reduce the power by 1: ${n} − 1 = ${n - 1}`)],
+        rule: same('(a·xⁿ)′ = a·n·xⁿ⁻¹'),
+        example: same('(3x²)′ = 6x'),
       };
     },
   },

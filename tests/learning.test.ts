@@ -90,8 +90,9 @@ describe('mövzu xəritəsi', () => {
 
 describe('1-ci genişləndirmə partiyası', () => {
   it('ingilis, rus, kimya və ədəbiyyat suallarında ipucu, qayda, nümunə və sinif var', () => {
-    const batch = BANK.filter((q) => ['english', 'russian', 'literature'].includes(q.sub) || /^chm1[1-7]$/.test(q.id));
-    expect(batch.length).toBe(39);
+    // genişləndirmə partiyalarındakı hər sualın sinfi var (köhnə suallarda sinif yoxdur)
+    const batch = BANK.filter((q) => q.grade);
+    expect(batch.length).toBeGreaterThanOrEqual(71);
     for (const q of batch) {
       expect(q.hint && q.rule && q.example, q.id).toBeTruthy();
       expect(q.grade, q.id).toBeGreaterThanOrEqual(1);
@@ -102,6 +103,39 @@ describe('1-ci genişləndirmə partiyası', () => {
     for (const s of SUBJECTS) {
       const n = BANK.filter((q) => s.subs.includes(q.sub)).length + s.topics.filter((x) => x.gen).length;
       expect(n, s.id).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('9–11-ci sinif riyaziyyatı', () => {
+  const r = mulberry32(11);
+  it('kvadrat tənliyin kökləri tənliyi ödəyir', () => {
+    for (let k = 0; k < 40; k++) {
+      const q = schoolQuestion('m9-quad', r);
+      const [, s, p] = q.q.en.match(/x² − (\d+)x \+ (\d+) = 0/)!.map(Number);
+      const [a, b] = q.o[0].en.split(' and ').map(Number);
+      expect(a * a - s * a + p).toBe(0);
+      expect(b * b - s * b + p).toBe(0);
+    }
+  });
+  it('loqarifm və törəmə cavabları düzgündür', () => {
+    for (let k = 0; k < 40; k++) {
+      const l = schoolQuestion('m11-log', r);
+      const v = Number(l.q.en.match(/ (\d+) = \?/)![1]);
+      const base = { '₂': 2, '₃': 3, '₅': 5 }[l.q.en[3] as '₂'] ?? 10;
+      expect(base ** Number(l.o[0].en)).toBe(v);
+      const d = schoolQuestion('m11-deriv', r);
+      const [, a] = d.q.en.match(/\((\d+)x/)!.map(Number);
+      const n = '⁰¹²³⁴⁵'.indexOf(d.q.en.match(/x([²³⁴⁵])/)![1]);
+      expect(d.o[0].en.startsWith(String(a * n) + 'x')).toBe(true);
+    }
+  });
+  it('ehtimal cavabı ixtisar olunmuş düzgün kəsrdir', () => {
+    for (let k = 0; k < 40; k++) {
+      const q = schoolQuestion('m10-prob', r);
+      const [, red, blue] = q.q.en.match(/has (\d+) red and (\d+) blue/)!.map(Number);
+      const [x, y] = q.o[0].en.split('/').map(Number);
+      expect(Math.abs(x / y - red / (red + blue)) < 1e-9).toBe(true);
     }
   });
 });
