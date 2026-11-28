@@ -13,6 +13,7 @@ step "TypeScript"
 npm run typecheck
 
 step "Veb yığılma"
+export APP_VERSION="2.0.${GITHUB_RUN_NUMBER:-0}"
 npm run build
 
 step "Android"

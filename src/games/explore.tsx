@@ -48,15 +48,15 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
     <>
       <div className="mb-3 flex gap-1.5">
         {rounds.map((_, k) => (
-          <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-violet-400' : k === i ? 'bg-amber-400' : 'bg-violet-100'}`} />
+          <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-brand-500' : k === i ? 'bg-amber-400' : 'bg-brand-100'}`} />
         ))}
       </div>
       <Card className="bk-pop" key={i}>
         <div className="flex items-center gap-3">
           <span className={`text-5xl ${done ? 'bk-pop' : ''}`}>{done ? r.emoji : icon}</span>
-          <div className="flex-1 text-sm font-black uppercase tracking-wide text-violet-500">{t('cluesShown', { n: shown, m: 3 })}</div>
+          <div className="flex-1 text-sm font-black uppercase tracking-wide text-brand-600">{t('cluesShown', { n: shown, m: 3 })}</div>
           {canRead(lang) && (
-            <button aria-label={t('readAloud')} onClick={() => readAloud(clueText, lang)} className="grid h-10 w-10 place-items-center rounded-full bg-violet-50 text-lg">
+            <button aria-label={t('readAloud')} onClick={() => readAloud(clueText, lang)} className="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-lg">
               🔊
             </button>
           )}
@@ -64,7 +64,7 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
         <ol className="mt-3 space-y-2">
           {r.clues.slice(0, shown).map((c, k) => (
             <li key={k} className="bk-pop flex gap-2 text-[17px] font-bold leading-snug text-slate-700">
-              <span className="text-violet-400">{k + 1}.</span>
+              <span className="text-brand-500">{k + 1}.</span>
               {L(c)}
             </li>
           ))}
@@ -83,8 +83,8 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
               key={k}
               disabled={done}
               onClick={() => choose(k)}
-              className={`flex min-h-[60px] items-center justify-center gap-2 rounded-3xl px-4 py-3 font-extrabold shadow-[0_5px_0_#ddd6fe] transition active:translate-y-1 ${
-                state === 'ok' ? 'bk-bounce bg-emerald-500 text-white' : state === 'bad' ? 'bk-shake bg-rose-500 text-white' : state === 'dim' ? 'bg-white opacity-50' : 'bg-white text-slate-800'
+              className={`flex min-h-[60px] items-center justify-center gap-2 rounded-3xl px-4 py-3 font-extrabold shadow-[0_4px_0_#e3def5] transition active:translate-y-1 ${
+                state === 'ok' ? 'bk-bounce bg-emerald-500 text-white' : state === 'bad' ? 'bk-shake bg-rose-500 text-white' : state === 'dim' ? 'bg-white opacity-50' : 'bg-white text-ink'
               }`}
             >
               {state === 'ok' && <span aria-hidden>✓</span>}
@@ -101,7 +101,7 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
             {ok ? `✓ ${t('cluePoints', { n: 4 - shown })}` : `✗ ${t('rightAnswer')}: ${L(r.name)}`}
           </div>
           {r.fact && <p className="mt-1 font-semibold text-slate-600">{L(r.fact)}</p>}
-          {ok && r.fact && <p className="mt-1 text-sm font-extrabold text-violet-600">🗺️ {t('addedToAtlas')}</p>}
+          {ok && r.fact && <p className="mt-1 text-sm font-extrabold text-brand-600">🗺️ {t('addedToAtlas')}</p>}
           <Btn className="mt-3 w-full" onClick={next}>
             {i + 1 >= rounds.length ? t('finish') : t('next') + ' →'}
           </Btn>

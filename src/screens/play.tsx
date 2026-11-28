@@ -107,7 +107,7 @@ export function sessionTitle(s: Session, t: (k: StrKey, p?: Record<string, strin
 function useFinish() {
   const { replace, stage, award, updateProfile, setData, t, pushToast } = useStore();
   const p = useProfile();
-  return (s: Session, ok: number, n: number, score: number, sec: number) => {
+  return (s: Session, ok: number, n: number, score: number, sec: number, from?: { xp: number; coins: number }) => {
     const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : s.kind === 'country' ? s.id : 'weekly';
     updateProfile((x) => ({
       ...x,
@@ -136,7 +136,7 @@ function useFinish() {
       });
       award(`weekly:${wk}`, { coins: 20, xp: 50 }, { emoji: '🏆', title: t('weeklyQuiz') });
     }
-    replace({ name: 'result', session: s, ok, n, score });
+    replace({ name: 'result', session: s, ok, n, score, from });
   };
 }
 
@@ -145,6 +145,7 @@ export function QuizHost({ session }: { session: Session }) {
   const p = useProfile();
   const finish = useFinish();
   const built = useMemo(() => buildQuestions(session, p), [session]);
+  const [from] = useState(() => ({ xp: p.xp, coins: p.coins }));
   const isWeekly = session.kind === 'weekly';
   return (
     <QuizRunner
@@ -154,7 +155,7 @@ export function QuizHost({ session }: { session: Session }) {
       tfShare={built.tf}
       seed={isWeekly ? built.seed : undefined}
       style={session.kind === 'mode' && session.mode === 'learn' ? 'learn' : session.kind === 'mode' && session.mode === 'survival' ? 'survival' : 'normal'}
-      onDone={(r: QuizResult) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec)}
+      onDone={(r: QuizResult) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec, from)}
     />
   );
 }
@@ -165,6 +166,7 @@ export function GameHost({ session, game }: { session: Session; game: GameId }) 
   const finish = useFinish();
   const start = useRef(Date.now());
   const level = gameLevel(session, p);
+  const [from] = useState(() => ({ xp: p.xp, coins: p.coins }));
   const built = useMemo(() => (QUIZ_GAMES.includes(game) ? buildQuestions(session, p, game) : null), [session, game]);
   if (built)
     return (
@@ -172,29 +174,36 @@ export function GameHost({ session, game }: { session: Session; game: GameId }) 
         title={t(gameTitleKey(game))}
         questions={built.qs}
         tfShare={built.tf}
-        onDone={(r) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec)}
+        onDone={(r) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec, from)}
       />
     );
   const C = COMPONENT[game]!;
   return (
     <Screen>
       <TopBar title={`${GAME_EMOJI[game]} ${t(gameTitleKey(game))}`} />
-      {HINT[game] && <p className="mb-3 text-center font-extrabold text-violet-700">{t(HINT[game]!)}</p>}
+      {HINT[game] && (
+        <div className="bk-pop mb-4 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3">
+          <span className="text-2xl" aria-hidden>
+            💡
+          </span>
+          <p className="flex-1 font-extrabold leading-snug text-brand-700">{t(HINT[game]!)}</p>
+        </div>
+      )}
       <C
         level={level}
         onDone={(score) => {
           const sec = (Date.now() - start.current) / 1000;
           playTime(sec);
           sfx.win();
-          finish(session, Math.round(score * 10), 10, score, sec);
+          finish(session, Math.round(score * 10), 10, score, sec, from);
         }}
       />
     </Screen>
   );
 }
 
-export function ResultScreen({ session, ok, n, score }: { session: Session; ok: number; n: number; score: number }) {
-  const { t, replace, reset, back, L } = useStore();
+export function ResultScreen({ session, ok, n, score, from }: { session: Session; ok: number; n: number; score: number; from?: { xp: number; coins: number } }) {
+  const { t, replace, reset, back, go, L } = useStore();
   const p = useProfile();
   const stars = starsFromScore(score);
   const msg: StrKey = (['res0', 'res1', 'res2', 'res3'] as StrKey[])[stars];
@@ -209,40 +218,66 @@ export function ResultScreen({ session, ok, n, score }: { session: Session; ok: 
     const def = stagesOf(WORLD[session.worldId])[nextStage];
     replace(def.kind === 'game' ? { name: 'game', session: s, game: def.game } : { name: 'quiz', session: s });
   };
+  const dXp = from ? Math.max(0, p.xp - from.xp) : 0;
+  const dCoins = from ? Math.max(0, p.coins - from.coins) : 0;
+  const tone = stars >= 2 ? 'bg-emerald-50' : stars === 1 ? 'bg-amber-50' : 'bg-brand-50';
   return (
     <Screen>
       {stars >= 2 && <Confetti key={k} n={50} />}
-      <div className="pt-[calc(env(safe-area-inset-top)+30px)]" />
-      <Card className="bk-pop text-center">
+      <div className="pt-[calc(env(safe-area-inset-top)+24px)]" />
+      <div className={`bk-pop rounded-[32px] px-5 pb-6 pt-4 text-center ${tone}`}>
         <div className="flex justify-center">
-          <Mascot size={110} mood={stars >= 2 ? 'cheer' : stars === 1 ? 'happy' : 'think'} />
+          <Mascot size={112} mood={stars >= 2 ? 'cheer' : stars === 1 ? 'happy' : 'think'} />
         </div>
-        <div className="text-5xl tracking-widest">
+        <div className="text-5xl tracking-widest" aria-label={`${stars}/3`}>
           <Stars n={stars} />
         </div>
-        <h2 className="mt-2 text-2xl font-black text-slate-800">{t(msg)}</h2>
-        {!isGame && <p className="mt-1 text-lg font-extrabold text-slate-500">{t('resultLine', { ok, n })}</p>}
-        <p className="mt-1 text-sm font-bold text-violet-500">{sessionTitle(session, t, L)}</p>
-        <div className="mt-3 flex justify-center gap-2 text-sm font-black">
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">🪙 {p.coins}</span>
-          <span className="rounded-full bg-violet-100 px-3 py-1 text-violet-700">XP {p.xp}</span>
+        <h2 className="mt-2 text-[26px] font-black leading-tight text-ink">{t(msg)}</h2>
+        <p className="mt-1 text-sm font-bold text-muted">{sessionTitle(session, t, L)}</p>
+        {!isGame && (
+          <p className="mt-3 text-lg font-extrabold text-ink">
+            ✓ {ok} · ✗ {Math.max(0, n - ok)}
+          </p>
+        )}
+      </div>
+      {/* qazanılanlar — yalnız bu oyunda real əlavə olunanlar */}
+      {from && (dXp > 0 || dCoins > 0) && (
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Card className="bk-pop text-center" >
+            <div className="text-2xl font-black text-amber-600">+{dCoins} 🪙</div>
+            <div className="text-xs font-bold text-muted">{t('coinsEarned')}</div>
+          </Card>
+          <Card className="bk-pop text-center">
+            <div className="text-2xl font-black text-brand-600">+{dXp} XP</div>
+            <div className="text-xs font-bold text-muted">{t('xpEarned')}</div>
+          </Card>
         </div>
-        <div className="mt-5 grid gap-3">
-          {nextStage !== null && (
-            <Btn kind="success" onClick={playNext}>
-              {t('continue')} →
-            </Btn>
-          )}
-          {session.kind !== 'weekly' && (
-            <Btn kind={nextStage !== null ? 'ghost' : 'primary'} onClick={retry}>
-              🔄 {t('retry')}
-            </Btn>
-          )}
-          <Btn kind="ghost" onClick={session.kind === 'stage' || session.kind === 'daily' || session.kind === 'weekly' ? back : () => reset({ name: 'home' })}>
-            {session.kind === 'stage' ? '🗺️ ' + t('adventure') : session.kind === 'daily' ? '📅 ' + t('dailyTask') : session.kind === 'weekly' ? '🏆 ' + t('winners') : '🏠 ' + t('home')}
+      )}
+      <div className="mt-5 grid gap-3">
+        {nextStage !== null && (
+          <Btn kind="success" onClick={playNext}>
+            {t('continue')} →
           </Btn>
-        </div>
-      </Card>
+        )}
+        {session.kind !== 'weekly' && (
+          <Btn kind={nextStage !== null ? 'ghost' : 'primary'} onClick={retry}>
+            ↻ {t('retry')}
+          </Btn>
+        )}
+        {session.kind === 'free' && (
+          <Btn kind="ghost" onClick={() => (reset({ name: 'home' }), go({ name: 'gameshub' }))}>
+            🎮 {t('otherGame')}
+          </Btn>
+        )}
+        {session.kind === 'country' && (
+          <Btn kind="ghost" onClick={back}>
+            🌍 {t('passport')}
+          </Btn>
+        )}
+        <Btn kind="ghost" onClick={session.kind === 'stage' || session.kind === 'daily' || session.kind === 'weekly' ? back : () => reset({ name: 'home' })}>
+          {session.kind === 'stage' ? '🗺️ ' + t('adventure') : session.kind === 'daily' ? '📅 ' + t('dailyTask') : session.kind === 'weekly' ? '🏆 ' + t('winners') : '🏠 ' + t('home')}
+        </Btn>
+      </div>
     </Screen>
   );
 }

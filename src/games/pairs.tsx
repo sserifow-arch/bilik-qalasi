@@ -55,7 +55,7 @@ function PairMatch({ pairs, onDone }: { pairs: { left: string; right: string; bi
             disabled={done.has(p.i)}
             onClick={() => (sfx.tap(), setSel(p.i))}
             className={`flex min-h-[60px] w-full items-center justify-center rounded-2xl px-2 py-2 text-center font-extrabold shadow-sm transition ${p.big ? 'text-4xl' : 'text-[17px]'} ${
-              done.has(p.i) ? 'bg-emerald-100 text-emerald-700 opacity-60' : sel === p.i ? 'bg-violet-500 text-white' : 'bg-white'
+              done.has(p.i) ? 'bg-emerald-100 text-emerald-700 opacity-60' : sel === p.i ? 'bg-brand-500 text-white' : 'bg-white'
             }`}
           >
             {p.left}
@@ -128,7 +128,7 @@ export function MemoryGame({ level, onDone }: GameProps) {
   const cols = cards.length <= 6 ? 3 : 4;
   return (
     <>
-      <div className="mb-3 text-center font-extrabold text-violet-700">
+      <div className="mb-3 text-center font-extrabold text-brand-700">
         {t('moves')}: {moves}
       </div>
       <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
@@ -139,7 +139,7 @@ export function MemoryGame({ level, onDone }: GameProps) {
               key={i}
               onClick={() => flip(i)}
               className={`grid aspect-square place-items-center rounded-2xl text-[min(10vw,44px)] shadow-[0_4px_0_rgba(91,60,200,.18)] transition-all duration-300 ${
-                shown ? (done.has(i) ? 'bg-emerald-100' : 'bg-white') : 'bg-gradient-to-br from-violet-400 to-sky-400 text-white'
+                shown ? (done.has(i) ? 'bg-emerald-100' : 'bg-white') : 'bg-brand-500 text-white'
               }`}
             >
               {shown ? c : '?'}
@@ -204,7 +204,7 @@ export function SortGame({ level, onDone }: GameProps) {
               binRefs.current[b] = el;
             }}
             onClick={() => sel && drop(sel, b)}
-            className={`min-h-[120px] rounded-3xl border-4 border-dashed bg-white p-2 text-center ${sel ? 'border-violet-300' : 'border-slate-200'} ${shakeBin === b ? 'bk-shake border-rose-300' : ''}`}
+            className={`min-h-[120px] rounded-3xl border-4 border-dashed bg-white p-2 text-center ${sel ? 'border-brand-500' : 'border-slate-200'} ${shakeBin === b ? 'bk-shake border-rose-300' : ''}`}
           >
             <div className="text-2xl">{COLOR_ITEMS[b].emoji}</div>
             <div className="text-xs font-extrabold text-slate-600">{L(COLOR_ITEMS[b].name)}</div>
@@ -236,7 +236,7 @@ export function SortGame({ level, onDone }: GameProps) {
                   }
                   setDrag(null);
                 }}
-                className={`grid h-16 w-16 touch-none place-items-center rounded-2xl text-4xl shadow-sm ${sel === x.id ? 'bg-violet-200 ring-4 ring-violet-400' : 'bg-violet-50'}`}
+                className={`grid h-16 w-16 touch-none place-items-center rounded-2xl text-4xl shadow-sm ${sel === x.id ? 'bg-brand-100 ring-4 ring-brand-500' : 'bg-brand-50'}`}
                 style={drag?.id === x.id ? { opacity: 0.35 } : undefined}
               >
                 {x.e}

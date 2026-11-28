@@ -3,7 +3,7 @@ import { useProfile, useStore } from '../lib/store';
 import { AGE_GROUPS, AGE_RANGE, ageGroupOf, type AgeGroup, type WeeklyEntry } from '../lib/types';
 import { ACHIEVEMENTS } from '../lib/progress';
 import { addDays, msToWeekEnd, weekKey, weekLabel } from '../lib/util';
-import { Avatar, Brainy, Btn, Card, Screen, TopBar } from '../components/ui';
+import { Avatar, Badge, Btn, Card, Empty, IconTile, Progress, Screen, TopBar } from '../components/ui';
 import type { StrKey } from '../i18n/strings';
 
 export interface Row extends WeeklyEntry {}
@@ -20,18 +20,18 @@ const MEDAL = ['🥇', '🥈', '🥉'];
 
 function Table({ rows, me }: { rows: Row[]; me: string }) {
   const { t } = useStore();
-  if (!rows.length) return <p className="py-4 text-center font-bold text-slate-400">{t('noResults')}</p>;
+  if (!rows.length) return <Empty emoji="🏆" text={t('noResults')} />;
   return (
     <ol className="space-y-1.5">
       {rows.map((r, i) => (
-        <li key={r.pid} className={`flex items-center gap-3 rounded-2xl px-2 py-2 ${r.pid === me ? 'bg-amber-100' : i % 2 ? '' : 'bg-violet-50/60'}`}>
+        <li key={r.pid} className={`flex items-center gap-3 rounded-2xl px-2 py-2 ${r.pid === me ? 'bg-amber-50 ring-1 ring-amber-200' : ''}`}>
           <span className="w-8 text-center text-xl font-black">{MEDAL[i] ?? i + 1}</span>
           <Avatar emoji={r.avatar} size={38} />
           <span className="min-w-0 flex-1 truncate font-extrabold">
             {r.name}
           </span>
           <span className="text-right">
-            <span className="block font-black text-violet-700">{r.score}</span>
+            <span className="block font-black text-brand-700">{r.score}</span>
             <span className="text-[11px] font-bold text-slate-400">
               {r.ok}/{r.n} · {r.time}s
             </span>
@@ -67,7 +67,7 @@ export function Weekly() {
   return (
     <Screen>
       <TopBar title={t('weeklyQuiz')} />
-      <Card className="!bg-violet-600 text-center text-white">
+      <div className="rounded-[32px] bg-brand-600 p-5 text-center text-white shadow-[0_12px_30px_-12px_rgba(104,68,245,.6)]">
         <div className="text-6xl">🏆</div>
         <div className="mt-1 text-sm font-black opacity-90">{weekLabel(wk)}</div>
         <div className="text-sm font-bold opacity-90">{t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
@@ -87,14 +87,14 @@ export function Weekly() {
             </Btn>
           </>
         )}
-      </Card>
+      </div>
       <h2 className="mb-2 mt-5 px-1 text-lg font-black">
         {t('thisWeek')} · {AGE_RANGE[g].join('–')}
       </h2>
       <Card>
         <Table rows={rows} me={p.id} />
       </Card>
-      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('localNote')}</p>
+      <p className="mt-3 px-2 text-center text-xs font-bold text-muted">{t('localNote')}</p>
     </Screen>
   );
 }
@@ -109,16 +109,16 @@ export function Leaderboard() {
   return (
     <Screen>
       <TopBar title={t('winners')} />
-      <div className="mb-3 flex gap-2 rounded-2xl bg-violet-100 p-1">
+      <div className="mb-3 flex gap-2 rounded-2xl bg-brand-50 p-1">
         {[t('thisWeek'), t('lastWeek')].map((x, i) => (
-          <button key={x} onClick={() => setWhich(i as 0 | 1)} className={`flex-1 rounded-xl py-2.5 text-sm font-black ${which === i ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-500'}`}>
+          <button key={x} onClick={() => setWhich(i as 0 | 1)} className={`flex-1 rounded-xl py-2.5 text-sm font-black ${which === i ? 'bg-white text-brand-700 shadow-sm' : 'text-brand-600/70'}`}>
             {x}
           </button>
         ))}
       </div>
       <div className="mb-3 grid grid-cols-4 gap-2">
         {AGE_GROUPS.map((x) => (
-          <button key={x} onClick={() => setG(x)} className={`rounded-xl py-2 text-sm font-black ${g === x ? 'bg-violet-500 text-white' : 'bg-white text-slate-600 shadow-sm'}`}>
+          <button key={x} onClick={() => setG(x)} className={`rounded-xl py-2.5 text-sm font-black ${g === x ? 'bg-brand-600 text-white' : 'bk-surface text-ink'}`}>
             {AGE_RANGE[x].join('–')}
           </button>
         ))}
@@ -138,7 +138,7 @@ export function Leaderboard() {
         <div className="mb-2 text-sm font-bold text-slate-400">{weekLabel(wk)}</div>
         <Table rows={rows} me={p.id} />
       </Card>
-      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('localNote')}</p>
+      <p className="mt-3 px-2 text-center text-xs font-bold text-muted">{t('localNote')}</p>
     </Screen>
   );
 }
@@ -149,15 +149,25 @@ export function Achievements() {
   return (
     <Screen>
       <TopBar title={t('achievements')} />
-      <Brainy text={`🏅 ${p.achievements.length} / ${ACHIEVEMENTS.length}`} mood="cheer" size={64} />
+      <Card className="flex items-center gap-4">
+        <IconTile emoji="🏅" tint="bg-amber-100" size="lg" />
+        <div className="flex-1">
+          <div className="text-2xl font-black text-ink">
+            {p.achievements.length} / {ACHIEVEMENTS.length}
+          </div>
+          <Progress value={p.achievements.length / ACHIEVEMENTS.length} className="mt-2" color="bg-amber-400" />
+        </div>
+      </Card>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {ACHIEVEMENTS.map((a) => {
           const has = p.achievements.includes(a.id);
           return (
-            <Card key={a.id} className={`text-center ${has ? '!bg-gradient-to-br !from-amber-50 !to-yellow-100' : 'opacity-60'}`}>
-              <div className={`text-5xl ${has ? '' : 'grayscale'}`}>{has ? a.emoji : '🔒'}</div>
-              <div className="mt-2 font-black leading-tight">{t(('a_' + a.id) as StrKey)}</div>
-              <div className="mt-1 text-xs font-bold text-amber-700">🪙 {a.coins}</div>
+            <Card key={a.id} className={`text-center ${has ? '!border-amber-200 !bg-amber-50' : '!bg-page !shadow-none'}`}>
+              <div className={`text-5xl ${has ? '' : 'opacity-40 grayscale'}`} aria-hidden>
+                {a.emoji}
+              </div>
+              <div className={`mt-2 font-black leading-tight ${has ? 'text-ink' : 'text-muted'}`}>{t(('a_' + a.id) as StrKey)}</div>
+              <div className="mt-2">{has ? <Badge tone="green">✓ {t('unlocked')}</Badge> : <Badge tone="amber">+{a.coins} 🪙</Badge>}</div>
             </Card>
           );
         })}

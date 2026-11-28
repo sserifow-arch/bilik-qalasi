@@ -16,7 +16,7 @@ export type Route =
   | { name: 'categories' }
   | { name: 'quiz'; session: Session }
   | { name: 'game'; session: Session; game: GameId }
-  | { name: 'result'; session: Session; ok: number; n: number; score: number }
+  | { name: 'result'; session: Session; ok: number; n: number; score: number; from?: { xp: number; coins: number } }
   | { name: 'map' }
   | { name: 'world'; id: string }
   | { name: 'games'; kind: 'logic' | 'puzzle' }
@@ -87,6 +87,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const ref = useRef(data);
   const [stack, setStack] = useState<Route[]>([{ name: 'welcome' }]);
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const commit = useCallback((d: AppData) => {
@@ -182,6 +184,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   // Naviqasiya + Android «geri» düyməsi
+  // Android sistem geri düyməsi: bir addım geri; ana səhifədə (və ya ilk ekranda) tətbiqdən çıxış
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    let alive = true;
+    void (async () => {
+      try {
+        const { App } = await import('@capacitor/app');
+        const h = await App.addListener('backButton', () => {
+          stopReading();
+          const s = stackRef.current;
+          if (s.length > 1) setStack(s.slice(0, -1));
+          else if (ref.current.activeId && s[0]?.name !== 'home' && s[0]?.name !== 'profiles') setStack([{ name: 'home' }]);
+          else void App.exitApp();
+          window.scrollTo(0, 0);
+        });
+        if (alive) off = () => void h.remove();
+        else void h.remove();
+      } catch {
+        /* veb versiyada plagin yoxdur — brauzerin geri düyməsi işləyir */
+      }
+    })();
+    return () => {
+      alive = false;
+      off?.();
+    };
+  }, []);
+
   useEffect(() => {
     const onPop = () => {
       stopReading();

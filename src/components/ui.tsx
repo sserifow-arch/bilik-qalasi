@@ -11,25 +11,25 @@ export function Screen({ children, className = '' }: { children: ReactNode; clas
 export function TopBar({ title, right, onBack }: { title: string; right?: ReactNode; onBack?: () => void }) {
   const { back, t } = useStore();
   return (
-    <header className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-3 bg-[#f5f3ff]/90 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
+    <header className="sticky top-0 z-20 -mx-4 mb-4 flex items-center gap-3 bg-page/90 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
       <button
         aria-label={t('back')}
         onClick={() => {
           sfx.tap();
           (onBack ?? back)();
         }}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl text-violet-700 shadow-[0_3px_10px_rgba(91,60,200,.12)] active:scale-95"
+        className="bk-surface bk-press grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-xl text-brand-700"
       >
         ←
       </button>
-      <h1 className="min-w-0 flex-1 truncate text-xl font-black text-slate-800">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-xl font-black text-ink">{title}</h1>
       {right}
     </header>
   );
 }
 
 export function Card({ children, className = '', onClick, disabled }: { children: ReactNode; className?: string; onClick?: () => void; disabled?: boolean }) {
-  const cls = `block w-full rounded-[26px] bg-white p-4 text-left shadow-[0_6px_20px_rgba(91,60,200,.10)] ${onClick && !disabled ? 'transition active:scale-[.97]' : ''} ${disabled ? 'opacity-50' : ''} ${className}`;
+  const cls = `bk-surface block w-full rounded-3xl p-4 text-left ${onClick && !disabled ? 'bk-press' : ''} ${disabled ? 'opacity-50' : ''} ${className}`;
   if (!onClick) return <div className={cls}>{children}</div>;
   return (
     <button
@@ -47,12 +47,12 @@ export function Card({ children, className = '', onClick, disabled }: { children
 
 type Kind = 'primary' | 'accent' | 'success' | 'ghost' | 'danger' | 'teal';
 const K: Record<Kind, string> = {
-  primary: 'bg-violet-500 text-white shadow-[0_5px_0_#5b3fd0]',
-  accent: 'bg-amber-400 text-amber-950 shadow-[0_5px_0_#d08a00]',
-  success: 'bg-emerald-500 text-white shadow-[0_5px_0_#0f8a5f]',
-  teal: 'bg-teal-500 text-white shadow-[0_5px_0_#0b7f74]',
-  danger: 'bg-rose-500 text-white shadow-[0_5px_0_#b4234a]',
-  ghost: 'bg-violet-50 text-violet-700',
+  primary: 'bg-brand-600 text-white shadow-[0_4px_0_#4527c4]',
+  accent: 'bg-amber-400 text-amber-950 shadow-[0_4px_0_#d08a00]',
+  success: 'bg-emerald-500 text-white shadow-[0_4px_0_#0f8a5f]',
+  teal: 'bg-teal-500 text-white shadow-[0_4px_0_#0b7f74]',
+  danger: 'bg-rose-500 text-white shadow-[0_4px_0_#b4234a]',
+  ghost: 'bg-brand-50 text-brand-700',
 };
 export function Btn({ children, kind = 'primary', onClick, disabled, className = '' }: { children: ReactNode; kind?: Kind; onClick?: () => void; disabled?: boolean; className?: string }) {
   return (
@@ -62,7 +62,7 @@ export function Btn({ children, kind = 'primary', onClick, disabled, className =
         sfx.tap();
         onClick?.();
       }}
-      className={`rounded-2xl px-5 py-3.5 text-lg font-extrabold transition active:translate-y-1 active:shadow-none disabled:pointer-events-none disabled:opacity-40 ${K[kind]} ${className}`}
+      className={`min-h-[54px] rounded-[18px] px-5 py-3 text-lg font-extrabold transition active:translate-y-1 active:shadow-none disabled:pointer-events-none disabled:opacity-40 ${K[kind]} ${className}`}
     >
       {children}
     </button>
@@ -70,7 +70,7 @@ export function Btn({ children, kind = 'primary', onClick, disabled, className =
 }
 
 export function Pill({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-slate-700 shadow-sm ${className}`}>{children}</span>;
+  return <span className={`bk-surface inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-extrabold text-ink ${className}`}>{children}</span>;
 }
 
 export function Stars({ n, of = 3, className = '' }: { n: number; of?: number; className?: string }) {
@@ -85,9 +85,9 @@ export function Stars({ n, of = 3, className = '' }: { n: number; of?: number; c
   );
 }
 
-export function Progress({ value, className = '', color = 'bg-violet-500' }: { value: number; className?: string; color?: string }) {
+export function Progress({ value, className = '', color = 'bg-brand-500' }: { value: number; className?: string; color?: string }) {
   return (
-    <div className={`h-2.5 overflow-hidden rounded-full bg-violet-100 ${className}`}>
+    <div className={`h-2.5 overflow-hidden rounded-full bg-brand-100 ${className}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.max(0, Math.min(1, value)) * 100)}>
       <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
     </div>
   );
@@ -98,7 +98,7 @@ export function Brainy({ text, mood = 'happy', size = 72 }: { text: string; mood
   return (
     <div className="flex items-end gap-2">
       <Mascot size={size} mood={mood} />
-      <div className="mb-3 flex-1 rounded-3xl rounded-bl-md bg-white px-4 py-3 text-[15px] font-bold leading-snug text-slate-700 shadow-[0_6px_20px_rgba(91,60,200,.10)]">{text}</div>
+      <div className="bk-surface mb-3 flex-1 rounded-3xl rounded-bl-md px-4 py-3 text-[15px] font-bold leading-snug text-ink">{text}</div>
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function Brainy({ text, mood = 'happy', size = 72 }: { text: string; mood
 export function Avatar({ emoji, equipped = [], size = 56 }: { emoji: string; equipped?: string[]; size?: number }) {
   const acc = ACCESSORIES.filter((a) => equipped.includes(a.id));
   return (
-    <span className="relative inline-grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-100 to-sky-100" style={{ width: size, height: size, fontSize: size * 0.58 }}>
+    <span className="relative inline-grid shrink-0 place-items-center rounded-full bg-brand-50 ring-2 ring-white" style={{ width: size, height: size, fontSize: size * 0.58 }}>
       <span aria-hidden>{emoji}</span>
       {acc.slice(0, 2).map((a, i) => (
         <span key={a.id} aria-hidden className="absolute" style={{ fontSize: size * 0.34, ...(i === 0 ? { top: -size * 0.16, left: size * 0.3 } : { bottom: -size * 0.05, right: -size * 0.1 }) }}>
@@ -126,8 +126,8 @@ export function Toasts() {
         <div key={t.id} className="bk-pop flex items-center gap-3 rounded-3xl bg-white px-4 py-3 shadow-xl">
           <span className="text-3xl">{t.emoji}</span>
           <div>
-            <div className="font-black text-slate-800">{t.title}</div>
-            {t.sub && <div className="text-sm font-bold text-violet-600">{t.sub}</div>}
+            <div className="font-black text-ink">{t.title}</div>
+            {t.sub && <div className="text-sm font-bold text-brand-600">{t.sub}</div>}
           </div>
         </div>
       ))}
@@ -155,10 +155,66 @@ export function Section({ title, children, right }: { title: string; children: R
   return (
     <section className="mt-6">
       <div className="mb-3 flex items-center justify-between px-1">
-        <h2 className="text-lg font-black text-slate-800">{title}</h2>
+        <h2 className="text-lg font-black text-ink">{title}</h2>
         {right}
       </div>
       {children}
     </section>
   );
+}
+
+/** Rəngli ikon plitəsi (bütün siyahı və kartlarda eyni ölçü) */
+export function IconTile({ emoji, tint = 'bg-brand-50', size = 'md', className = '' }: { emoji: ReactNode; tint?: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const s = size === 'sm' ? 'h-11 w-11 text-2xl rounded-xl' : size === 'lg' ? 'h-16 w-16 text-4xl rounded-2xl' : 'h-14 w-14 text-3xl rounded-2xl';
+  return (
+    <span className={`grid shrink-0 place-items-center ${s} ${tint} ${className}`} aria-hidden>
+      {emoji}
+    </span>
+  );
+}
+
+/** Siyahı sətri: ikon + başlıq + alt mətn + sağ tərəf */
+export function Row({ emoji, tint, title, sub, right, onClick, className = '' }: { emoji: ReactNode; tint?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onClick?: () => void; className?: string }) {
+  return (
+    <Card onClick={onClick} className={`flex items-center gap-4 ${className}`}>
+      <IconTile emoji={emoji} tint={tint} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-black leading-tight text-ink">{title}</span>
+        {sub && <span className="mt-0.5 block text-sm font-bold leading-snug text-muted">{sub}</span>}
+      </span>
+      {right ?? (onClick ? <span className="text-2xl text-slate-300" aria-hidden>›</span> : null)}
+    </Card>
+  );
+}
+
+/** Əsas bölmələrin başlığı (geri düyməsi olmayan ekranlar) */
+export function PageHeader({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
+  return (
+    <header className="flex items-end gap-3 pb-3 pt-[calc(env(safe-area-inset-top)+18px)]">
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[28px] font-black leading-tight text-ink">{title}</h1>
+        {sub && <p className="mt-0.5 font-bold text-muted">{sub}</p>}
+      </div>
+      {right}
+    </header>
+  );
+}
+
+/** Boş vəziyyət */
+export function Empty({ emoji, text, action }: { emoji: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-line px-6 py-8 text-center">
+      <span className="text-5xl" aria-hidden>
+        {emoji}
+      </span>
+      <p className="mt-3 font-bold text-muted">{text}</p>
+      {action && <div className="mt-4 w-full">{action}</div>}
+    </div>
+  );
+}
+
+/** Kiçik nişan */
+export function Badge({ children, tone = 'brand' }: { children: ReactNode; tone?: 'brand' | 'amber' | 'green' | 'rose' | 'sky' }) {
+  const c = { brand: 'bg-brand-50 text-brand-700', amber: 'bg-amber-100 text-amber-800', green: 'bg-emerald-100 text-emerald-800', rose: 'bg-rose-100 text-rose-700', sky: 'bg-sky-100 text-sky-800' }[tone];
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black ${c}`}>{children}</span>;
 }

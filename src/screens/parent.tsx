@@ -5,7 +5,7 @@ import { levelOf, newProfile } from '../lib/progress';
 import { addDays, dateKey, pinHash } from '../lib/util';
 import { AVATARS, ACCESSORIES } from '../data/cosmetics';
 import { WORLDS, stagesOf } from '../data/worlds';
-import { Avatar, Btn, Card, Pill, Progress, Screen, Section, TopBar } from '../components/ui';
+import { Avatar, Btn, Card, IconTile, PageHeader, Pill, Progress, Screen, Section, TopBar } from '../components/ui';
 import { Logo } from '../components/Mascot';
 import type { StrKey } from '../i18n/strings';
 import { insights, period, type Period } from '../lib/insights';
@@ -27,18 +27,18 @@ function PinPad({ title, error, onDone }: { title: string; error?: string; onDon
   };
   return (
     <Card className="text-center">
-      <div className="text-5xl">🔐</div>
-      <p className="mt-2 text-lg font-black">{title}</p>
-      <div className="my-4 flex justify-center gap-3">
+      <IconTile emoji="🔐" tint="bg-slate-100" size="lg" className="mx-auto" />
+      <p className="mt-3 text-lg font-black text-ink">{title}</p>
+      <div className="my-4 flex justify-center gap-3" aria-label={`${v.length}/4`}>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`h-4 w-4 rounded-full ${i < v.length ? 'bg-violet-500' : 'bg-violet-100'}`} />
+          <span key={i} className={`h-4 w-4 rounded-full transition ${i < v.length ? 'scale-110 bg-slate-800' : 'bg-slate-200'}`} />
         ))}
       </div>
-      {error && <p className="mb-2 font-bold text-rose-500">{error}</p>}
-      <div className="mx-auto grid max-w-[260px] grid-cols-3 gap-2">
+      {error && <p className="bk-shake mb-2 font-bold text-rose-600">{error}</p>}
+      <div className="mx-auto grid max-w-[264px] grid-cols-3 gap-2">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((d) =>
           d ? (
-            <button key={d} onClick={() => (d === '⌫' ? setV(v.slice(0, -1)) : press(d))} className="rounded-2xl bg-violet-50 py-4 text-2xl font-black text-violet-800 active:bg-violet-200">
+            <button key={d} aria-label={d === '⌫' ? 'delete' : d} onClick={() => (d === '⌫' ? setV(v.slice(0, -1)) : press(d))} className="bk-press h-14 rounded-2xl bg-slate-100 text-2xl font-black text-ink active:bg-slate-200">
               {d}
             </button>
           ) : (
@@ -60,7 +60,7 @@ export function Parent() {
     return (
       <Screen>
         <TopBar title={t('parents')} />
-        <p className="mb-3 text-center font-bold text-slate-500">{t('parentGate')}</p>
+        <p className="mb-3 text-center font-bold text-muted">{t('parentGate')}</p>
         {data.pin ? (
           <PinPad title={t('enterPin')} error={err} onDone={(pin) => (pinHash(pin) === data.pin ? setOk(true) : (sfx.bad(), setErr(t('pinWrong'))))} />
         ) : first === null ? (
@@ -134,7 +134,7 @@ function ParentPanel() {
       {data.profiles.length > 1 && (
         <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
           {data.profiles.map((x) => (
-            <button key={x.id} onClick={() => setPid(x.id)} className={`flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 font-black ${pid === x.id ? 'bg-violet-500 text-white' : 'bg-white shadow-sm'}`}>
+            <button key={x.id} onClick={() => setPid(x.id)} className={`flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 font-black ${pid === x.id ? 'bg-slate-800 text-white' : 'bk-surface'}`}>
               {x.avatar} {x.name}
             </button>
           ))}
@@ -176,7 +176,7 @@ function ParentPanel() {
                             replace({ name: 'home' });
                             go({ name: 'quiz', session: { kind: 'mode', mode: x.key === 'insChallenge' ? 'challenge' : 'learn', cat: x.cat } });
                           }}
-                          className="mt-1 rounded-full bg-violet-50 px-3 py-1 text-sm font-black text-violet-700"
+                          className="mt-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-black text-brand-700"
                         >
                           {x.key === 'insChallenge' ? '⚡ ' + t('mode_challenge') : '💡 ' + t('mode_learn')} →
                         </button>
@@ -228,8 +228,8 @@ function ParentPanel() {
               <div className="flex h-36 items-end gap-2">
                 {mins.map((m, i) => (
                   <div key={i} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="text-xs font-black text-violet-600">{m}</span>
-                    <div className="w-full rounded-t-lg bg-violet-400" style={{ height: `${(m / maxM) * 100}px`, minHeight: 3 }} />
+                    <span className="text-xs font-black text-brand-600">{m}</span>
+                    <div className="w-full rounded-t-lg bg-slate-700" style={{ height: `${(m / maxM) * 100}px`, minHeight: 3 }} />
                     <span className="text-[10px] font-bold text-slate-400">{days[i].slice(8)}</span>
                   </div>
                 ))}
@@ -249,14 +249,14 @@ function ParentPanel() {
           <Section title={t('manageProfiles')}>
             <Card className="space-y-3">
               <div className="flex gap-2">
-                <input value={renaming} onChange={(e) => setRenaming(e.target.value)} maxLength={20} placeholder={p.name} className="min-w-0 flex-1 rounded-xl border-2 border-violet-100 px-3 py-2 font-bold outline-none" />
+                <input value={renaming} onChange={(e) => setRenaming(e.target.value)} maxLength={20} placeholder={p.name} className="min-w-0 flex-1 rounded-xl border-2 border-line px-3 py-2 font-bold outline-none" />
                 <Btn kind="ghost" className="!px-3 !py-2 !text-base" disabled={!renaming.trim()} onClick={() => (upd((x) => ({ ...x, name: renaming.trim() })), setRenaming(''))}>
                   {t('rename')}
                 </Btn>
               </div>
               <div className="flex flex-wrap gap-2">
                 {LANGS.map((l) => (
-                  <button key={l} onClick={() => upd((x) => ({ ...x, lang: l }))} className={`rounded-xl px-3 py-2 font-black ${p.lang === l ? 'bg-violet-500 text-white' : 'bg-violet-50'}`}>
+                  <button key={l} onClick={() => upd((x) => ({ ...x, lang: l }))} className={`rounded-xl px-3 py-2 font-black ${p.lang === l ? 'bg-brand-500 text-white' : 'bg-brand-50'}`}>
                     {FLAG[l]} {l.toUpperCase()}
                   </button>
                 ))}
@@ -300,7 +300,7 @@ function ParentPanel() {
             <div className="mb-2 font-black">{t('dailyLimit')}</div>
             <div className="flex flex-wrap gap-2">
               {[0, 15, 30, 45, 60].map((m) => (
-                <button key={m} onClick={() => setData((d) => ({ ...d, dailyLimit: m }))} className={`rounded-xl px-3 py-2 font-black ${data.dailyLimit === m ? 'bg-violet-500 text-white' : 'bg-violet-50'}`}>
+                <button key={m} onClick={() => setData((d) => ({ ...d, dailyLimit: m }))} className={`rounded-xl px-3 py-2 font-black ${data.dailyLimit === m ? 'bg-brand-500 text-white' : 'bg-brand-50'}`}>
                   {m ? t('minutes', { n: m }) : t('noLimit')}
                 </button>
               ))}
@@ -320,8 +320,8 @@ function ParentPanel() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <Card className="!p-3">
-      <div className="text-xs font-bold text-slate-500">{label}</div>
-      <div className="text-xl font-black text-violet-700">{value}</div>
+      <div className="text-xs font-bold text-muted">{label}</div>
+      <div className="text-xl font-black text-brand-700">{value}</div>
     </Card>
   );
 }
@@ -341,8 +341,8 @@ function TopicRow({ c, r, n }: { c: string; r: number; n: number }) {
 }
 function Toggle({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) {
   return (
-    <button onClick={() => set(!on)} className="flex w-full items-center justify-between">
-      <span className="font-black">{label}</span>
+    <button role="switch" aria-checked={on} onClick={() => set(!on)} className="flex min-h-[48px] w-full items-center justify-between">
+      <span className="font-black text-ink">{label}</span>
       <span className={`relative h-8 w-14 rounded-full transition ${on ? 'bg-emerald-500' : 'bg-slate-300'}`}>
         <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-7' : 'left-1'}`} />
       </span>
@@ -357,20 +357,23 @@ export function Settings() {
   return (
     <Screen>
       <TopBar title={t('settings')} />
-      <Card className="space-y-4">
-        <div>
-          <div className="mb-2 font-black">{t('language')}</div>
-          <div className="grid grid-cols-3 gap-2">
+      <h2 className="mb-2 px-1 text-sm font-black uppercase tracking-wide text-muted">{t('language')}</h2>
+      <Card>
+        <div className="grid grid-cols-3 gap-2">
             {LANGS.map((l: Lang) => (
-              <button key={l} onClick={() => updateProfile((x) => ({ ...x, lang: l }))} className={`rounded-2xl py-3 font-black ${p.lang === l ? 'bg-violet-500 text-white' : 'bg-violet-50'}`}>
+              <button key={l} aria-pressed={p.lang === l} onClick={() => updateProfile((x) => ({ ...x, lang: l }))} className={`bk-press rounded-2xl py-3 font-black ${p.lang === l ? 'bg-brand-600 text-white' : 'bg-page text-ink'}`}>
                 <span className="block text-2xl">{FLAG[l]}</span>
                 <span className="text-xs">{LANG_NAME[l]}</span>
               </button>
             ))}
-          </div>
         </div>
-        <Toggle label={t('sound')} on={data.sound} set={(v) => setData((d) => ({ ...d, sound: v }))} />
-        <Toggle label={t('music')} on={data.music} set={(v) => setData((d) => ({ ...d, music: v }))} />
+      </Card>
+      <h2 className="mb-2 mt-6 px-1 text-sm font-black uppercase tracking-wide text-muted">{t('soundSection')}</h2>
+      <Card className="divide-y divide-line !py-1">
+        <Toggle label={'🔊 ' + t('sound')} on={data.sound} set={(v) => setData((d) => ({ ...d, sound: v }))} />
+        <Toggle label={'🎵 ' + t('music')} on={data.music} set={(v) => setData((d) => ({ ...d, music: v }))} />
+      </Card>
+      <Card className="mt-6 !p-0 !border-0 !shadow-none !bg-transparent">
         <Btn
           kind="ghost"
           className="w-full"
@@ -393,11 +396,11 @@ export function ProfileScreen() {
   const lv = levelOf(p.xp);
   return (
     <Screen>
-      <TopBar title={t('profile')} right={<Pill>🪙 {p.coins}</Pill>} />
+      <PageHeader title={t('profile')} right={<Pill>🪙 {p.coins}</Pill>} />
       <Card className="text-center">
         <Avatar emoji={p.avatar} equipped={p.equipped} size={110} />
         <div className="mt-2 text-2xl font-black">{p.name}</div>
-        <div className="font-bold text-slate-500">
+        <div className="font-bold text-muted">
           {t('level', { n: lv.level })} · XP {p.xp}/{lv.next}
         </div>
         <Progress value={lv.progress} className="mx-auto mt-2 max-w-xs" />
@@ -408,7 +411,7 @@ export function ProfileScreen() {
           {p.badges.includes('week_champ') && <Pill>🏆 {t('champion')}</Pill>}
         </div>
       </Card>
-      <div className="mt-3 grid grid-cols-4 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {(
           [
             ['🏅', 'achievements', { name: 'achievements' }],
@@ -417,9 +420,9 @@ export function ProfileScreen() {
             ['❓', 'help', { name: 'help' }],
           ] as const
         ).map(([e, k, r]) => (
-          <Card key={k} onClick={() => go(r)} className="!p-3 text-center">
-            <div className="text-2xl">{e}</div>
-            <div className="mt-1 text-[11px] font-extrabold leading-tight text-slate-600">{t(k)}</div>
+          <Card key={k} onClick={() => go(r)} className="flex items-center gap-3 !p-3">
+            <IconTile emoji={e} tint="bg-page" size="sm" />
+            <span className="min-w-0 flex-1 text-sm font-black leading-tight text-ink">{t(k)}</span>
           </Card>
         ))}
       </div>
@@ -434,7 +437,7 @@ export function ProfileScreen() {
               <button
                 key={a.id}
                 onClick={() => (open ? updateProfile((x) => ({ ...x, avatar: a.id })) : pushToast({ emoji: '🔒', title: t('unlockAt', { n: a.level }) }))}
-                className={`relative aspect-square rounded-2xl text-3xl ${p.avatar === a.id ? 'bg-amber-200 ring-2 ring-amber-400' : 'bg-white shadow-sm'} ${open ? '' : 'opacity-40 grayscale'}`}
+                className={`bk-press relative aspect-square rounded-2xl text-3xl ${p.avatar === a.id ? 'bg-amber-100 ring-2 ring-amber-400' : 'bk-surface'} ${open ? '' : 'opacity-40 grayscale'}`}
               >
                 {a.id}
                 {!open && <span className="absolute bottom-0.5 right-1 text-[10px] font-black text-slate-600">L{a.level}</span>}
@@ -449,14 +452,14 @@ export function ProfileScreen() {
             const owned = p.owned.includes(a.id);
             const on = p.equipped.includes(a.id);
             return (
-              <Card key={a.id} className="flex items-center gap-3 !p-3">
-                <span className="text-4xl">{a.emoji}</span>
-                <span className="flex-1">
-                  <span className="block font-black">{L(a.name)}</span>
+              <Card key={a.id} className={`flex items-center gap-3 !p-3 ${on ? '!border-emerald-200' : ''}`}>
+                <IconTile emoji={a.emoji} tint={owned ? 'bg-emerald-50' : 'bg-page'} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-black leading-tight text-ink">{L(a.name)}</span>
                   {owned ? (
                     <button
                       onClick={() => updateProfile((x) => ({ ...x, equipped: on ? x.equipped.filter((e) => e !== a.id) : [...x.equipped, a.id].slice(-2) }))}
-                      className={`mt-1 rounded-lg px-2 py-1 text-xs font-black ${on ? 'bg-emerald-100 text-emerald-700' : 'bg-violet-100 text-violet-700'}`}
+                      className={`mt-1 rounded-lg px-2.5 py-1 text-xs font-black ${on ? 'bg-emerald-100 text-emerald-700' : 'bg-brand-50 text-brand-700'}`}
                     >
                       {on ? '✓ ' + t('takeOff') : t('wear')}
                     </button>
@@ -487,11 +490,15 @@ export function Help() {
   return (
     <Screen>
       <TopBar title={t('help')} />
-      <Card className="text-center">
+      <div className="flex justify-center">
         <Logo size={90} />
-        <p className="mt-4 whitespace-pre-line text-left font-semibold leading-relaxed text-slate-700">{t('helpText')}</p>
-        <p className="mt-4 text-sm font-bold text-slate-400">{t('version')} 2.0.0</p>
+      </div>
+      <Card className="mt-4">
+        <p className="whitespace-pre-line font-semibold leading-relaxed text-ink">{t('helpText')}</p>
       </Card>
+      <p className="mt-4 text-center text-sm font-bold text-muted">
+        {t('version')} {__APP_VERSION__}
+      </p>
     </Screen>
   );
 }

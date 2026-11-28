@@ -1,20 +1,39 @@
 @import "tailwindcss";
 
+/*
+ * Brainy Kids dizayn sistemi
+ *  Rənglər: əsas — bənövşəyi (brand), vurğu — kəhrəba (accent), uğur — zümrüd, xəta — qızılgül, məlumat — səma.
+ *  Fon: yumşaq açıq bənövşəyi-boz; səth: ağ kart, 1px sərhəd, yumşaq kölgə.
+ *  Radius: kart 24px, düymə 18px, ikon plitəsi 16px. Boşluq: 4-lük şkala (Tailwind).
+ *  Şrift: h1 28/900, h2 20/900, mətn 16/700, kiçik 13/700.
+ *  Hərəkət: 160–300 ms, prefers-reduced-motion-a hörmət.
+ */
+@theme {
+  --color-brand-50: #f3f0ff;
+  --color-brand-100: #e7e1ff;
+  --color-brand-500: #7a5cff;
+  --color-brand-600: #6844f5;
+  --color-brand-700: #5532d8;
+  --color-ink: #1f1b3a;
+  --color-muted: #6b6889;
+  --color-page: #f6f5fb;
+  --color-line: #ebe8f5;
+}
+
 /* Azərbaycan, rus və ingilis hərfləri üçün tam dəstəkli sistem şriftləri */
 html,
 body {
   margin: 0;
-  background: #f5f3ff;
-  color: #1e1b4b;
-  font-family: "Nunito", "Roboto", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: "Nunito", "Roboto", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
   overscroll-behavior: none;
 }
+html,
 body {
-  background-image: radial-gradient(circle at 10% 0%, #ede9fe 0, transparent 40%), radial-gradient(circle at 100% 30%, #e0f7fa 0, transparent 35%);
-  background-attachment: fixed;
+  background: var(--color-page);
+  color: var(--color-ink);
 }
 input {
   -webkit-user-select: text;
@@ -25,8 +44,8 @@ button {
   touch-action: manipulation;
 }
 
-.bk-screen { animation: bk-in 0.28s ease both; }
-@keyframes bk-in { from { opacity: 0; transform: translateY(10px); } }
+.bk-screen { animation: bk-in 0.26s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes bk-in { from { opacity: 0; transform: translateY(12px) scale(0.995); } }
 .bk-pop { animation: bk-pop 0.35s cubic-bezier(.2,1.4,.5,1) both; }
 @keyframes bk-pop { from { opacity: 0; transform: scale(0.8); } }
 .bk-float { animation: bk-float 3s ease-in-out infinite; }
@@ -56,3 +75,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Ortaq səth və düymə üslubları */
+.bk-surface { background: #fff; border: 1px solid var(--color-line); box-shadow: 0 1px 0 rgba(31,27,58,.03), 0 10px 24px -16px rgba(31,27,58,.18); }
+.bk-press { transition: transform .12s ease, box-shadow .12s ease; }
+.bk-press:active { transform: translateY(2px) scale(.985); }

@@ -2,7 +2,7 @@ import { useProfile, useStore } from '../lib/store';
 import { ageGroupOf } from '../lib/types';
 import { INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf, type Region } from '../data/travel';
 import { LIVE } from '../engine/select';
-import { Btn, Card, Pill, Progress, Screen, TopBar } from '../components/ui';
+import { Btn, Card, PageHeader, Pill, Progress, Screen, TopBar } from '../components/ui';
 import { readAloud, canRead } from '../lib/sound';
 import type { StrKey } from '../i18n/strings';
 
@@ -20,13 +20,13 @@ export function Passport() {
   const found = TRAVEL.filter((c) => p.awarded[stampKey(c.id)]);
   return (
     <Screen>
-      <TopBar title={t('passport')} right={<Pill>🛂 {n}/{TRAVEL.length}</Pill>} />
+      <PageHeader title={t('passport')} right={<Pill>🛂 {n}/{TRAVEL.length}</Pill>} />
       <Card className="!bg-orange-50">
         <p className="font-bold leading-snug text-slate-700">{t('passportIntro')}</p>
         <Progress value={n / TRAVEL.length} className="mt-3 !bg-white" color="bg-orange-400" />
       </Card>
       {/* Mənim kəşflərim — yalnız real qazanılmış möhürlərdən */}
-      <h2 className="mb-2 mt-5 px-1 text-lg font-black text-slate-800">🌍 {t('myDiscoveries')}</h2>
+      <h2 className="mb-2 mt-5 px-1 text-lg font-black text-ink">🌍 {t('myDiscoveries')}</h2>
       <Card>
         <div className="grid grid-cols-3 gap-2 text-center">
           <Stat v={n} label={t('discCountries')} />
@@ -37,14 +37,14 @@ export function Passport() {
       </Card>
       {REGIONS.map((r) => (
         <section key={r.id} className="mt-5">
-          <h2 className="mb-2 px-1 text-lg font-black text-slate-800">{t(r.key)}</h2>
+          <h2 className="mb-2 px-1 text-lg font-black text-ink">{t(r.key)}</h2>
           <div className="grid grid-cols-3 gap-3">
             {TRAVEL.filter((c) => c.region === r.id).map((c) => {
               const got = !!p.awarded[stampKey(c.id)];
               return (
                 <Card key={c.id} onClick={() => go({ name: 'country', id: c.id })} className={`relative !p-3 text-center ${got ? '!bg-emerald-50' : ''}`}>
                   <div className={`text-4xl ${got ? '' : 'opacity-80'}`}>{c.flag}</div>
-                  <div className="mt-1 truncate text-sm font-black text-slate-700">{L(c.name)}</div>
+                  <div className="mt-1 text-xs font-black leading-tight text-ink [overflow-wrap:anywhere]">{L(c.name)}</div>
                   {got && <span className="absolute right-1.5 top-1.5 rotate-12 text-lg">✅</span>}
                 </Card>
               );
@@ -70,19 +70,19 @@ export function CountryScreen({ id }: { id: string }) {
       <TopBar title={L(c.name)} />
       <Card className="text-center">
         <div className="text-8xl leading-none">{c.flag}</div>
-        <h2 className="mt-3 text-2xl font-black text-slate-800">{t('letsExplore', { c: L(c.name) })}</h2>
-        <div className="mt-3 space-y-1 text-left font-bold text-slate-500">
-          <p>🏛️ {t('capital')}: <span className="text-slate-800">{L(c.capital)}</span></p>
-          {INFO[c.id] && <p>🗣️ {t('officialLang')}: <span className="text-slate-800">{L(INFO[c.id].lang)}</span></p>}
-          {INFO[c.id] && <p>🗺️ {t('location')}: <span className="text-slate-800">{t(('cont_' + INFO[c.id].continent) as StrKey)}</span></p>}
+        <h2 className="mt-3 text-2xl font-black text-ink">{t('letsExplore', { c: L(c.name) })}</h2>
+        <div className="mt-3 space-y-1 text-left font-bold text-muted">
+          <p>🏛️ {t('capital')}: <span className="text-ink">{L(c.capital)}</span></p>
+          {INFO[c.id] && <p>🗣️ {t('officialLang')}: <span className="text-ink">{L(INFO[c.id].lang)}</span></p>}
+          {INFO[c.id] && <p>🗺️ {t('location')}: <span className="text-ink">{t(('cont_' + INFO[c.id].continent) as StrKey)}</span></p>}
         </div>
         {canRead(lang) && (
-          <button onClick={() => readAloud(story, lang)} className="mt-3 rounded-full bg-violet-50 px-4 py-1.5 text-sm font-extrabold text-violet-700">
+          <button onClick={() => readAloud(story, lang)} className="mt-3 rounded-full bg-brand-50 px-4 py-1.5 text-sm font-extrabold text-brand-700">
             🔊 {t('readAloud')}
           </button>
         )}
       </Card>
-      <h3 className="mb-2 mt-5 px-1 font-black text-slate-800">{t('famousPlaces')}</h3>
+      <h3 className="mb-2 mt-5 px-1 font-black text-ink">{t('famousPlaces')}</h3>
       <div className="grid grid-cols-3 gap-3">
         {c.sights.map((s, i) => (
           <Card key={i} className="!p-3 text-center">
@@ -112,8 +112,8 @@ export function CountryScreen({ id }: { id: string }) {
 function Stat({ v, label }: { v: number; label: string }) {
   return (
     <div className="rounded-2xl bg-slate-50 py-2">
-      <div className="text-2xl font-black text-violet-700">{v}</div>
-      <div className="text-xs font-bold text-slate-500">{label}</div>
+      <div className="text-2xl font-black text-brand-700">{v}</div>
+      <div className="text-xs font-bold text-muted">{label}</div>
     </div>
   );
 }

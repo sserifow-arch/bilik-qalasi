@@ -9,7 +9,7 @@ import { AVATARS } from '../data/cosmetics';
 import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES, EXPLORE_GAMES, type GameId } from '../data/worlds';
 import { LIVE as BANK } from '../engine/select';
 import { TRAVEL, stampsOf } from '../data/travel';
-import { Avatar, Brainy, Btn, Card, Pill, Progress, Screen, Section, Stars, TopBar } from '../components/ui';
+import { Avatar, Brainy, Btn, Card, IconTile, Pill, Progress, Row, Screen, Section, Stars, TopBar } from '../components/ui';
 import { Logo, Mascot } from '../components/Mascot';
 import { gameTitleKey } from './play';
 import type { StrKey } from '../i18n/strings';
@@ -18,28 +18,39 @@ import { sfx } from '../lib/sound';
 const FLAG: Record<Lang, string> = { az: '🇦🇿', ru: '🇷🇺', en: '🇬🇧' };
 const LANG_NAME: Record<Lang, string> = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };
 const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', world: '🧳', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤' };
-export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', world: '!bg-orange-50', math: '!bg-violet-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
+export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', world: '!bg-orange-50', math: '!bg-brand-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
 
 /* ---------------- Açılış / qarşılama ---------------- */
+const INTRO: { emoji: string; key: StrKey; tint: string }[] = [
+  { emoji: '🗺️', key: 'introAdventure', tint: 'bg-brand-100' },
+  { emoji: '🌍', key: 'introWorld', tint: 'bg-sky-100' },
+  { emoji: '🧩', key: 'introGames', tint: 'bg-amber-100' },
+];
 export function Welcome() {
   const { t, setData, reset, data } = useStore();
   return (
-    <Screen className="flex flex-col items-center justify-center text-center">
-      <div className="pt-[calc(env(safe-area-inset-top)+60px)]" />
-      <Logo size={150} />
-      <p className="mt-3 text-lg font-extrabold text-violet-600">{t('appTagline')}</p>
-      <div className="mt-8 w-full rounded-3xl bg-white px-5 py-4 text-lg font-extrabold text-slate-700 shadow-[0_6px_20px_rgba(91,60,200,.10)]">
-        {t('welcome1')} {t('welcome2')}
+    <Screen className="flex flex-col">
+      <div className="flex flex-1 flex-col items-center pt-[calc(env(safe-area-inset-top)+40px)] text-center">
+        <Logo size={140} />
+        <p className="mt-2 text-lg font-extrabold text-brand-600">{t('appTagline')}</p>
+        <div className="mt-8 w-full space-y-3 text-left">
+          {INTRO.map((x, i) => (
+            <div key={x.key} className="bk-surface bk-pop flex items-center gap-4 rounded-3xl p-4" style={{ animationDelay: `${120 + i * 90}ms` }}>
+              <IconTile emoji={x.emoji} tint={x.tint} />
+              <span className="font-extrabold leading-snug text-ink">{t(x.key)}</span>
+            </div>
+          ))}
+        </div>
       </div>
       <Btn
         kind="accent"
-        className="mt-8 w-full !py-5 !text-2xl"
+        className="mb-6 mt-8 w-full !py-4 !text-xl"
         onClick={() => {
           setData((d) => ({ ...d, seenIntro: true }));
           reset(data.profiles.length ? { name: 'profiles' } : { name: 'lang' });
         }}
       >
-        {t('start')} 🚀
+        {t('start')} →
       </Btn>
     </Screen>
   );
@@ -47,33 +58,24 @@ export function Welcome() {
 
 export function LangSelect() {
   const { setData, go, data } = useStore();
+  const pick = (l: Lang) => {
+    setData((d) => ({ ...d, lastLang: l }));
+    go({ name: 'register' });
+  };
   return (
     <Screen>
       {data.profiles.length > 0 && <TopBar title="" />}
-      <div className="pt-[calc(env(safe-area-inset-top)+40px)] text-center">
-        <Mascot size={110} mood="happy" />
-        <h1 className="mt-2 text-2xl font-black leading-snug text-slate-800">
-          Dili seç
-          <br />
-          Выбери язык
-          <br />
-          Choose a language
-        </h1>
+      <div className="pt-[calc(env(safe-area-inset-top)+36px)] text-center">
+        <Mascot size={104} mood="happy" />
+        <h1 className="mt-3 text-2xl font-black leading-snug text-ink">Dili seç · Выбери язык · Choose a language</h1>
+        <div className="mx-auto mt-3 flex max-w-[200px] gap-1.5" aria-hidden>
+          <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
+          <span className="h-1.5 flex-1 rounded-full bg-brand-100" />
+        </div>
       </div>
       <div className="mt-6 space-y-3">
-        {LANGS.map((l, i) => (
-          <Btn
-            key={l}
-            kind={(['primary', 'teal', 'accent'] as const)[i]}
-            className="flex w-full items-center gap-4 !py-5 text-left !text-xl"
-            onClick={() => {
-              setData((d) => ({ ...d, lastLang: l }));
-              go({ name: 'register' });
-            }}
-          >
-            <span className="text-4xl">{FLAG[l]}</span>
-            {LANG_NAME[l]}
-          </Btn>
+        {LANGS.map((l) => (
+          <Row key={l} emoji={FLAG[l]} tint="bg-page" title={<span className="text-xl">{LANG_NAME[l]}</span>} onClick={() => pick(l)} />
         ))}
       </div>
     </Screen>
@@ -86,41 +88,65 @@ export function Register() {
   const [age, setAge] = useState<number | null>(null);
   const [avatar, setAvatar] = useState(AVATARS[0].id);
   const ok = name.trim() && age;
+  const label = 'mb-2 block text-base font-black text-ink';
   return (
     <Screen>
       <TopBar title={t('addChild')} />
+      <div className="mx-auto -mt-2 mb-4 flex max-w-[200px] gap-1.5" aria-hidden>
+        <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
+        <span className="h-1.5 flex-1 rounded-full bg-brand-500" />
+      </div>
+      <div className="mb-4 flex justify-center">
+        <Avatar emoji={avatar} size={96} />
+      </div>
       <Card className="space-y-6">
         <section>
-          <label className="mb-2 block text-lg font-black">{t('yourName')}</label>
+          <label htmlFor="child-name" className={label}>
+            {t('yourName')}
+          </label>
           <input
+            id="child-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)}
             maxLength={20}
+            autoComplete="off"
+            enterKeyHint="done"
             placeholder={t('namePh')}
-            className="w-full rounded-2xl border-2 border-violet-100 px-4 py-3 text-xl font-bold outline-none focus:border-violet-400"
+            className="w-full rounded-2xl border-2 border-line bg-page px-4 py-3 text-xl font-bold text-ink outline-none focus:border-brand-500 focus:bg-white"
           />
         </section>
         <section>
-          <label className="mb-2 block text-lg font-black">{t('yourAge')}</label>
-          <div className="grid grid-cols-6 gap-1.5">
+          <span className={label}>{t('yourAge')}</span>
+          <div className="grid grid-cols-6 gap-2">
             {Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => i + MIN_AGE).map((a) => (
-              <button key={a} onClick={() => (sfx.tap(), setAge(a))} className={`rounded-xl py-2.5 text-lg font-black ${age === a ? 'bg-violet-500 text-white' : 'bg-violet-50 text-violet-800'}`}>
+              <button
+                key={a}
+                aria-pressed={age === a}
+                onClick={() => (sfx.tap(), setAge(a))}
+                className={`bk-press h-12 rounded-xl text-lg font-black ${age === a ? 'bg-brand-600 text-white shadow-[0_3px_0_#4527c4]' : 'bg-page text-ink'}`}
+              >
                 {a}
               </button>
             ))}
           </div>
         </section>
         <section>
-          <label className="mb-2 block text-lg font-black">{t('pickAvatar')}</label>
-          <div className="grid grid-cols-8 gap-1.5">
+          <span className={label}>{t('pickAvatar')}</span>
+          <div className="grid grid-cols-6 gap-2">
             {AVATARS.filter((a) => a.level === 1).map((a) => (
-              <button key={a.id} onClick={() => (sfx.tap(), setAvatar(a.id))} className={`aspect-square rounded-xl text-2xl ${avatar === a.id ? 'bg-amber-200 ring-2 ring-amber-400' : 'bg-violet-50'}`}>
+              <button
+                key={a.id}
+                aria-pressed={avatar === a.id}
+                onClick={() => (sfx.tap(), setAvatar(a.id))}
+                className={`bk-press aspect-square rounded-xl text-2xl ${avatar === a.id ? 'bg-amber-100 ring-2 ring-amber-400' : 'bg-page'}`}
+              >
                 {a.id}
               </button>
             ))}
           </div>
         </section>
-        <p className="text-sm font-bold text-slate-500">🔒 {t('privacyNote')}</p>
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">🔒 {t('privacyNote')}</p>
         <Btn
           kind="success"
           className="w-full"
@@ -132,7 +158,7 @@ export function Register() {
             reset({ name: 'home' });
           }}
         >
-          ✨ {t('createProfile')}
+          {t('createProfile')} ✓
         </Btn>
       </Card>
     </Screen>
@@ -143,10 +169,10 @@ export function Profiles() {
   const { t, data, setData, reset, go } = useStore();
   return (
     <Screen>
-      <div className="pt-[calc(env(safe-area-inset-top)+28px)]">
-        <Logo size={96} />
+      <div className="flex justify-center pt-[calc(env(safe-area-inset-top)+24px)]">
+        <Logo size={92} />
       </div>
-      <h2 className="mb-3 mt-6 px-1 text-xl font-black">{t('whoPlays')}</h2>
+      <h2 className="mb-3 mt-6 px-1 text-xl font-black text-ink">{t('whoPlays')}</h2>
       <div className="space-y-3">
         {data.profiles.map((p) => (
           <Card
@@ -158,23 +184,25 @@ export function Profiles() {
             }}
           >
             <Avatar emoji={p.avatar} equipped={p.equipped} size={58} />
-            <span className="flex-1">
-              <span className="block text-lg font-black">{p.name}</span>
-              <span className="text-sm font-bold text-slate-500">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-lg font-black text-ink">{p.name}</span>
+              <span className="text-sm font-bold text-muted">
                 {t('level', { n: levelOf(p.xp).level })} · ⭐ {p.stars} · {FLAG[p.lang]}
               </span>
             </span>
+            <span className="text-2xl text-slate-300" aria-hidden>
+              ›
+            </span>
           </Card>
         ))}
-        <Btn className="w-full" onClick={() => go({ name: 'lang' })}>
-          ➕ {t('addChild')}
+        <Btn kind="ghost" className="w-full" onClick={() => go({ name: 'lang' })}>
+          + {t('addChild')}
         </Btn>
       </div>
     </Screen>
   );
 }
 
-/* ---------------- Ana səhifə ---------------- */
 export function Home() {
   const { t, go, data, L } = useStore();
   const p = useProfile();
@@ -205,11 +233,11 @@ export function Home() {
           <Avatar emoji={p.avatar} equipped={p.equipped} size={54} />
         </button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xl font-black text-slate-800">
+          <div className="truncate text-xl font-black text-ink">
             {t('hello', { name: p.name })} {greet}
           </div>
           <div className="mt-1 flex items-center gap-2">
-            <span className="text-xs font-black text-violet-600">{t('level', { n: lv.level })}</span>
+            <span className="text-xs font-black text-brand-600">{t('level', { n: lv.level })}</span>
             <Progress value={lv.progress} className="h-2 flex-1" />
           </div>
         </div>
@@ -222,7 +250,7 @@ export function Home() {
       {limit ? <Card className="mb-3 !bg-emerald-50 text-center font-extrabold text-emerald-800">{t('limitReached')}</Card> : null}
 
       {/* Əsas kart: macəraya davam */}
-      <div className="bk-pop relative overflow-hidden rounded-[30px] bg-violet-600 p-5 text-white shadow-[0_10px_30px_rgba(91,60,200,.35)]">
+      <div className="bk-pop relative overflow-hidden rounded-[30px] bg-brand-600 p-5 text-white shadow-[0_10px_30px_rgba(91,60,200,.35)]">
         <span className="pointer-events-none absolute -right-4 -top-6 text-[120px] opacity-20" aria-hidden>
           {nw.emoji}
         </span>
@@ -244,22 +272,22 @@ export function Home() {
             {discDone && <span className="text-lg">✅</span>}
           </div>
           <span>
-            <span className="block font-black leading-tight text-slate-800">{t('discovery')}</span>
+            <span className="block font-black leading-tight text-ink">{t('discovery')}</span>
             <span className="text-xs font-bold text-slate-600">{discDone ? L(disc.title) : t('discoveryNew')}</span>
           </span>
         </Card>
         <Card onClick={() => go({ name: 'daily' })} className="flex min-h-[150px] flex-col justify-between">
           <div className="flex items-start justify-between">
             <span className="text-5xl">🎯</span>
-            <span className="rounded-full bg-violet-50 px-2 py-0.5 text-sm font-black text-violet-700">
+            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-sm font-black text-brand-700">
               {misDone}/{missions.length}
             </span>
           </div>
           <span>
-            <span className="block font-black leading-tight text-slate-800">{t('missions')}</span>
+            <span className="block font-black leading-tight text-ink">{t('missions')}</span>
             <span className="mt-1 flex gap-1">
               {missions.map((m) => (
-                <span key={m.id} className={`h-1.5 flex-1 rounded-full ${m.value >= m.goal ? 'bg-emerald-500' : 'bg-violet-100'}`} />
+                <span key={m.id} className={`h-1.5 flex-1 rounded-full ${m.value >= m.goal ? 'bg-emerald-500' : 'bg-brand-100'}`} />
               ))}
             </span>
           </span>
@@ -268,16 +296,16 @@ export function Home() {
 
       {/* Sürətli oyunlar */}
       <div className="mb-2 mt-5 flex items-center justify-between px-1">
-        <h2 className="text-lg font-black text-slate-800">{t('quickGames')}</h2>
-        <button onClick={() => go({ name: 'gameshub' })} className="text-sm font-black text-violet-600">
+        <h2 className="text-lg font-black text-ink">{t('quickGames')}</h2>
+        <button onClick={() => go({ name: 'gameshub' })} className="text-sm font-black text-brand-600">
           {t('seeAll')} ›
         </button>
       </div>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
         {quick.map((g, i) => (
           <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="!w-[128px] shrink-0 snap-start !p-3">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-violet-50 text-3xl">{GAME_EMOJI[g]}</span>
-            <span className="mt-2 block text-sm font-black leading-tight text-slate-800">{t(gameTitleKey(g))}</span>
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl">{GAME_EMOJI[g]}</span>
+            <span className="mt-2 block text-sm font-black leading-tight text-ink">{t(gameTitleKey(g))}</span>
             {i === 0 && <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-700">{t('recommended')}</span>}
           </Card>
         ))}
@@ -287,8 +315,8 @@ export function Home() {
       <Card onClick={() => go({ name: 'passport' })} className="mt-3 flex items-center gap-4 !bg-sky-50">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-3xl">🌍</span>
         <div className="flex-1">
-          <div className="text-lg font-black text-slate-800">{t('passport')}</div>
-          <div className="text-sm font-bold text-slate-500">{t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })}</div>
+          <div className="text-lg font-black text-ink">{t('passport')}</div>
+          <div className="text-sm font-bold text-muted">{t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })}</div>
         </div>
         <span className="text-2xl text-slate-400">›</span>
       </Card>
@@ -300,10 +328,10 @@ export function Home() {
 
       {/* Həftənin viktorinası */}
       <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4">
-        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-violet-50 text-3xl">🏆</span>
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-3xl">🏆</span>
         <div className="flex-1">
-          <div className="font-black text-slate-800">{t('weeklyQuiz')}</div>
-          <div className="text-sm font-bold text-slate-500">{played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
+          <div className="font-black text-ink">{t('weeklyQuiz')}</div>
+          <div className="text-sm font-bold text-muted">{played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
         </div>
         <span className="text-2xl text-slate-400">›</span>
       </Card>
@@ -313,8 +341,8 @@ export function Home() {
         <Card onClick={() => go({ name: 'achievements' })} className="mt-3 flex items-center gap-4">
           <span className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-3xl grayscale-[40%]">{nextAch.emoji}</span>
           <div className="flex-1">
-            <div className="text-xs font-black uppercase tracking-wide text-slate-500">{t('nextAchievement')}</div>
-            <div className="font-black text-slate-800">{t(('a_' + nextAch.id) as StrKey)}</div>
+            <div className="text-xs font-black uppercase tracking-wide text-muted">{t('nextAchievement')}</div>
+            <div className="font-black text-ink">{t(('a_' + nextAch.id) as StrKey)}</div>
           </div>
           <span className="text-sm font-black text-amber-600">+{nextAch.coins} 🪙</span>
         </Card>
@@ -328,7 +356,7 @@ function Tile({ emoji, title, tint, onClick, small }: { emoji: string; title: st
     <Card onClick={onClick} className={`flex min-h-[110px] flex-col justify-between ${tint}`}>
       <span className="text-4xl">{emoji}</span>
       <span>
-        <span className="block font-black leading-tight text-slate-800">{title}</span>
+        <span className="block font-black leading-tight text-ink">{title}</span>
         {small && <span className="text-xs font-bold text-slate-600">{small}</span>}
       </span>
     </Card>
@@ -355,14 +383,20 @@ export function Categories() {
         {CATEGORIES.map((c) => {
           const st = p.stats.byCat[c];
           const count = BANK.filter((q) => q.cat === c && q.ages.includes(g)).length;
+          const r = st && st.n ? st.ok / st.n : 0;
           return (
-            <Card key={c} onClick={() => go({ name: 'quiz', session: { kind: 'category', cat: c } })} className={`flex min-h-[130px] flex-col justify-between ${CAT_TINT[c]}`}>
-              <span className="text-4xl">{CAT_EMOJI[c]}</span>
-              <span>
-                <span className="block font-black leading-tight text-slate-800">{t(('cat_' + c) as StrKey)}</span>
-                <span className="text-xs font-bold text-slate-600">
-                  {st ? `✔ ${st.ok}/${st.n}` : `${count}+`}
-                </span>
+            <Card key={c} onClick={() => go({ name: 'quiz', session: { kind: 'category', cat: c } })} className="flex min-h-[148px] flex-col justify-between">
+              <IconTile emoji={CAT_EMOJI[c]} tint={CAT_TINT[c].replace('!', '')} />
+              <span className="mt-3 block">
+                <span className="block font-black leading-tight text-ink">{t(('cat_' + c) as StrKey)}</span>
+                {st ? (
+                  <span className="mt-2 flex items-center gap-2">
+                    <Progress value={r} className="h-1.5 flex-1" color={r >= 0.7 ? 'bg-emerald-500' : 'bg-amber-400'} />
+                    <span className="text-xs font-black text-muted">{Math.round(r * 100)}%</span>
+                  </span>
+                ) : (
+                  <span className="mt-1 block text-xs font-bold text-muted">{t('nQuestions', { n: count })}</span>
+                )}
               </span>
             </Card>
           );
@@ -379,25 +413,36 @@ export function MapScreen() {
   return (
     <Screen>
       <TopBar title={t('adventure')} right={<Pill>⭐ {p.stars}</Pill>} />
-      <div className="relative">
-        <div className="absolute bottom-10 left-1/2 top-10 w-2 -translate-x-1/2 rounded-full bg-[repeating-linear-gradient(180deg,#c4b5fd_0_14px,transparent_14px_26px)]" />
-        <div className="relative space-y-5">
+      <div className="relative pb-4">
+        {/* yol */}
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden>
+          <path d="M28 4 C 80 14, 80 22, 72 30 S 20 42, 28 54 S 80 66, 72 78 S 30 92, 28 98" fill="none" stroke="#d9d1ff" strokeWidth="1.6" strokeDasharray="3 2.4" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 6 }} />
+        </svg>
+        <div className="relative space-y-4">
           {WORLDS.map((w, i) => {
             const open = worldOpen(p.stages, i);
             const st = stagesOf(w);
             const done = st.filter((s) => (p.stages[s.id] ?? 0) > 0).length;
             const stars = st.reduce((s, x) => s + (p.stages[x.id] ?? 0), 0);
+            const complete = done === st.length;
             return (
               <div key={w.id} className={`flex ${i % 2 ? 'justify-end' : 'justify-start'}`}>
-                <Card disabled={!open} onClick={() => go({ name: 'world', id: w.id })} className={`w-[78%] bg-gradient-to-br ${w.grad} ${open ? '' : 'grayscale'}`}>
+                <Card disabled={!open} onClick={() => go({ name: 'world', id: w.id })} className="w-[80%]">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/70 text-4xl">{open ? w.emoji : '🔒'}</span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-black text-slate-700">
-                        {t('world')} {i + 1}
+                    <IconTile emoji={open ? w.emoji : '🔒'} tint={open ? w.grad : 'bg-slate-100'} size="lg" className={open ? '' : 'grayscale'} />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-black uppercase tracking-wide text-muted">
+                        {t('world')} {i + 1} {complete && '· ✓'}
                       </div>
-                      <div className="font-black leading-tight text-slate-900">{L(w.name)}</div>
-                      <div className="mt-1 text-sm font-bold text-slate-700">{open ? `${done}/${st.length} · ⭐ ${stars}` : t('worldLocked')}</div>
+                      <div className="font-black leading-tight text-ink">{L(w.name)}</div>
+                      {open ? (
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <Progress value={done / st.length} className="h-1.5 flex-1" color={complete ? 'bg-emerald-500' : 'bg-brand-500'} />
+                          <span className="text-xs font-black text-muted">⭐ {stars}</span>
+                        </div>
+                      ) : (
+                        <div className="mt-1 text-sm font-bold text-muted">{t('worldLocked')}</div>
+                      )}
                     </div>
                   </div>
                 </Card>
@@ -416,41 +461,58 @@ export function WorldScreen({ id }: { id: string }) {
   const w = WORLDS.find((x) => x.id === id)!;
   const list = stagesOf(w);
   const cur = list.findIndex((s, i) => stageOpen(p.stages, list, i) && !(p.stages[s.id] > 0));
+  const stars = list.reduce((s, x) => s + (p.stages[x.id] ?? 0), 0);
   return (
     <Screen>
-      <TopBar title={`${w.emoji} ${L(w.name)}`} />
-      <div className={`mb-4 rounded-[28px] bg-gradient-to-br p-4 ${w.grad}`}>
-        <Brainy text={`${L(w.name)} · ⭐ ${list.reduce((s, x) => s + (p.stages[x.id] ?? 0), 0)} / ${list.length * 3}`} mood="happy" size={64} />
+      <TopBar title={L(w.name)} />
+      <div className={`mb-5 flex items-center gap-4 rounded-3xl p-5 ${w.grad}`}>
+        <span className="text-6xl" aria-hidden>
+          {w.emoji}
+        </span>
+        <div className="flex-1">
+          <div className="text-sm font-black text-ink/70">{t('stagesDone')}</div>
+          <div className="text-2xl font-black text-ink">
+            {list.filter((s) => (p.stages[s.id] ?? 0) > 0).length}/{list.length} · ⭐ {stars}/{list.length * 3}
+          </div>
+          <Progress value={stars / (list.length * 3)} className="mt-2 !bg-white/70" color="bg-amber-400" />
+        </div>
       </div>
-      <div className="space-y-3">
+      <ol className="relative space-y-3 pl-2">
+        <span className="absolute bottom-6 left-[38px] top-6 w-1 rounded-full bg-brand-100" aria-hidden />
         {list.map((s, i) => {
           const open = stageOpen(p.stages, list, i);
-          const stars = p.stages[s.id] ?? 0;
+          const st = p.stages[s.id] ?? 0;
           const label = s.kind === 'boss' ? t('boss') : t('stage', { n: i + 1 });
           const sub = s.kind === 'game' ? `${GAME_EMOJI[s.game]} ${t(gameTitleKey(s.game))}` : s.kind === 'boss' ? '⚔️ ' + t('nQuestions', { n: 10 }) : '❓ ' + t('nQuestions', { n: s.n });
+          const isCur = i === cur;
           return (
-            <Card
-              key={s.id}
-              disabled={!open}
-              onClick={() => {
-                if (!open) return pushToast({ emoji: '🔒', title: t('stageLocked') });
-                const session = { kind: 'stage' as const, worldId: w.id, idx: i };
-                go(s.kind === 'game' ? { name: 'game', session, game: s.game } : { name: 'quiz', session });
-              }}
-              className={`flex items-center gap-4 ${i === cur ? 'bk-pulse ring-2 ring-amber-300' : ''} ${s.kind === 'boss' ? '!bg-gradient-to-r !from-amber-100 !to-rose-100' : ''}`}
-            >
-              <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-2xl font-black text-white ${open ? (s.kind === 'boss' ? 'bg-rose-500' : 'bg-violet-500') : 'bg-slate-300'}`}>
-                {open ? (s.kind === 'boss' ? '👑' : i + 1) : '🔒'}
-              </span>
-              <span className="flex-1">
-                <span className="block font-black">{label}</span>
-                <span className="text-sm font-bold text-slate-500">{sub}</span>
-              </span>
-              {open && <Stars n={stars} className="text-lg" />}
-            </Card>
+            <li key={s.id} className="relative">
+              <Card
+                disabled={!open}
+                onClick={() => {
+                  if (!open) return pushToast({ emoji: '🔒', title: t('stageLocked') });
+                  const session = { kind: 'stage' as const, worldId: w.id, idx: i };
+                  go(s.kind === 'game' ? { name: 'game', session, game: s.game } : { name: 'quiz', session });
+                }}
+                className={`flex items-center gap-4 ${isCur ? 'ring-2 ring-amber-300' : ''}`}
+              >
+                <span
+                  className={`relative grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl font-black ${
+                    !open ? 'bg-slate-100 text-slate-400' : st > 0 ? 'bg-emerald-500 text-white' : s.kind === 'boss' ? 'bg-rose-500 text-white' : 'bg-brand-600 text-white'
+                  } ${isCur ? 'bk-pulse' : ''}`}
+                >
+                  {!open ? '🔒' : st > 0 ? '✓' : s.kind === 'boss' ? '👑' : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-black text-ink">{label}</span>
+                  <span className="text-sm font-bold text-muted">{sub}</span>
+                </span>
+                {open && <Stars n={st} className="text-base" />}
+              </Card>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </Screen>
   );
 }
@@ -466,7 +528,7 @@ export function GamesScreen({ kind }: { kind: 'logic' | 'puzzle' }) {
         {list.map((g) => (
           <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="flex min-h-[120px] flex-col justify-between">
             <span className="text-4xl">{GAME_EMOJI[g]}</span>
-            <span className="font-black leading-tight text-slate-800">{t(gameTitleKey(g))}</span>
+            <span className="font-black leading-tight text-ink">{t(gameTitleKey(g))}</span>
           </Card>
         ))}
       </div>
@@ -528,7 +590,7 @@ export function Daily() {
       )}
 
       {/* Missiyalar — irəliləyiş yalnız faktiki fəaliyyətdən */}
-      <h2 className="mb-2 mt-6 px-1 text-lg font-black text-slate-800">🎯 {t('missions')}</h2>
+      <h2 className="mb-2 mt-6 px-1 text-lg font-black text-ink">🎯 {t('missions')}</h2>
       <div className="space-y-3">
         {[...dailyMissions(p), weeklyMission(p)].map((m) => {
           const done = m.value >= m.goal;
@@ -537,13 +599,13 @@ export function Daily() {
           const route = MISSION_ROUTE[m.id];
           return (
             <Card key={m.id} onClick={!done && route ? () => go(route) : undefined} className="flex items-center gap-4">
-              <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${weekly ? 'bg-sky-100' : 'bg-violet-50'}`}>{claimed ? '✅' : m.emoji}</span>
+              <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${weekly ? 'bg-sky-100' : 'bg-brand-50'}`}>{claimed ? '✅' : m.emoji}</span>
               <span className="min-w-0 flex-1">
                 {weekly && <span className="block text-[11px] font-black uppercase tracking-wide text-sky-600">{t('weeklyMission')}</span>}
                 <span className="block font-black leading-snug">{t(m.key, { n: m.goal })}</span>
                 <span className="mt-1 flex items-center gap-2">
-                  <Progress value={m.value / m.goal} className="flex-1" color={done ? 'bg-emerald-500' : 'bg-violet-400'} />
-                  <span className="text-xs font-black text-slate-500">
+                  <Progress value={m.value / m.goal} className="flex-1" color={done ? 'bg-emerald-500' : 'bg-brand-500'} />
+                  <span className="text-xs font-black text-muted">
                     {m.value}/{m.goal}
                   </span>
                 </span>

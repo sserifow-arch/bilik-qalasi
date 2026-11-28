@@ -40,7 +40,7 @@ export function OrderGame({ level, onDone }: GameProps) {
             {v}
           </span>
         ))}
-        {done.length < n && <span className="text-xl font-black text-violet-300">…</span>}
+        {done.length < n && <span className="text-xl font-black text-brand-500">…</span>}
       </Card>
       <div className="grid grid-cols-3 gap-3">
         {nums.map((v) => (
@@ -48,7 +48,7 @@ export function OrderGame({ level, onDone }: GameProps) {
             key={v}
             disabled={done.includes(v)}
             onClick={() => tap(v)}
-            className={`rounded-3xl py-5 text-3xl font-black shadow-[0_5px_0_#ddd6fe] transition ${done.includes(v) ? 'bg-violet-50 text-violet-200' : 'bg-white text-violet-700'} ${bad === v ? 'bk-shake bg-rose-100' : ''}`}
+            className={`rounded-3xl py-5 text-3xl font-black shadow-[0_4px_0_#e3def5] transition ${done.includes(v) ? 'bg-brand-50 text-brand-500' : 'bg-white text-brand-700'} ${bad === v ? 'bk-shake bg-rose-100' : ''}`}
           >
             {v}
           </button>
@@ -104,7 +104,7 @@ export function DiffGame({ level, onDone }: GameProps) {
   );
   return (
     <>
-      <div className="mb-2 text-center font-extrabold text-violet-700">
+      <div className="mb-2 text-center font-extrabold text-brand-700">
         {t('found')}: {found.size}/{diffs.size}
       </div>
       {grid(top, false)}
@@ -146,7 +146,7 @@ export function FindGame({ level, onDone }: GameProps) {
       <Card className="mb-3 flex items-center justify-center gap-3">
         <span className="font-extrabold text-slate-700">{t('h_find')}</span>
         <span className="text-5xl">{target}</span>
-        <span className="font-black text-violet-600">
+        <span className="font-black text-brand-600">
           {found.size}/{k}
         </span>
       </Card>
@@ -395,11 +395,11 @@ export function SlideGame({ level, onDone }: GameProps) {
   };
   return (
     <>
-      <div className="mb-3 flex items-center justify-center gap-3 font-extrabold text-violet-700">
+      <div className="mb-3 flex items-center justify-center gap-3 font-extrabold text-brand-700">
         <span className="h-14 w-14 rounded-xl bg-cover shadow" style={{ backgroundImage: `url(${img})` }} />
         {t('moves')}: {moves}
       </div>
-      <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-violet-100 shadow-sm">
+      <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-brand-100 shadow-sm">
         {[...Array(n * n - 1).keys()].map((tile) => {
           const p = pos.indexOf(tile);
           const r = Math.floor(tile / n), c = tile % n;

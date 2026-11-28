@@ -35,7 +35,7 @@ function Rounds({ make, rounds = 5, onDone }: { make: () => Round; rounds?: numb
     <>
       <div className="mb-3 flex gap-1.5">
         {list.map((_, k) => (
-          <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-violet-400' : k === i ? 'bg-amber-400' : 'bg-violet-100'}`} />
+          <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-brand-500' : k === i ? 'bg-amber-400' : 'bg-brand-100'}`} />
         ))}
       </div>
       <Card className="bk-pop grid min-h-[180px] place-items-center" key={i}>
@@ -46,7 +46,7 @@ function Rounds({ make, rounds = 5, onDone }: { make: () => Round; rounds?: numb
           <button
             key={k}
             onClick={() => choose(k)}
-            className={`rounded-3xl py-4 text-5xl shadow-[0_5px_0_#ddd6fe] transition active:translate-y-1 ${
+            className={`rounded-3xl py-4 text-5xl shadow-[0_4px_0_#e3def5] transition active:translate-y-1 ${
               picked === null ? 'bg-white' : k === r.correct ? 'bk-bounce bg-emerald-200' : k === picked ? 'bk-shake bg-rose-200' : 'bg-white opacity-50'
             }`}
           >
@@ -112,7 +112,7 @@ export function MissingGame({ level, onDone }: GameProps) {
           show: (
             <div className="grid grid-cols-3 gap-2">
               {grid.flat().map((v, i) => (
-                <span key={i} className={`grid h-16 w-16 place-items-center rounded-2xl text-4xl ${i === hole ? 'bg-amber-100 ring-4 ring-amber-300' : 'bg-violet-50'}`}>
+                <span key={i} className={`grid h-16 w-16 place-items-center rounded-2xl text-4xl ${i === hole ? 'bg-amber-100 ring-4 ring-amber-300' : 'bg-brand-50'}`}>
                   {i === hole ? '❓' : v}
                 </span>
               ))}

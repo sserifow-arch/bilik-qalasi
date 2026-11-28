@@ -8,6 +8,7 @@ export interface World {
   name: T3;
   emoji: string;
   /** Tailwind gradient sinifləri */
+  /** dünyanın sabit fon rəngi (gradientsiz) */
   grad: string;
   cats: Category[];
   filter?: (q: Question) => boolean;
@@ -17,14 +18,14 @@ export interface World {
 const t = (az: string, ru: string, en: string): T3 => ({ az, ru, en });
 
 export const WORLDS: World[] = [
-  { id: 'colors', name: t('Rənglər adası', 'Остров цветов', 'Colour Island'), emoji: '🎨', grad: 'from-pink-300 to-amber-200', cats: ['colors'], games: ['sort', 'odd', 'missing', 'memory'] },
-  { id: 'animals', name: t('Heyvanlar aləmi', 'Мир животных', 'Animal Kingdom'), emoji: '🦁', grad: 'from-lime-300 to-emerald-300', cats: ['general'], filter: (q) => /^(anm|brd|plt|nat)/.test(q.id), games: ['shadow', 'match', 'memory', 'find'] },
-  { id: 'math', name: t('Riyaziyyat dağı', 'Гора математики', 'Maths Mountain'), emoji: '⛰️', grad: 'from-sky-300 to-indigo-300', cats: ['math'], games: ['order', 'riddle', 'missing', 'sequence'] },
-  { id: 'logic', name: t('Məntiq meşəsi', 'Лес логики', 'Logic Forest'), emoji: '🌲', grad: 'from-emerald-300 to-teal-300', cats: ['logic'], games: ['sequence', 'maze', 'odd', 'missing'] },
-  { id: 'space', name: t('Kosmos dünyası', 'Космический мир', 'Space World'), emoji: '🚀', grad: 'from-indigo-400 to-violet-400', cats: ['general'], filter: (q) => /^(spc|pln|sci|geo)/.test(q.id), games: ['tf', 'memory', 'find', 'maze'] },
-  { id: 'azerbaijan', name: t('Azərbaycanı kəşf et', 'Открой Азербайджан', 'Discover Azerbaijan'), emoji: '🇦🇿', grad: 'from-cyan-300 to-emerald-300', cats: ['azerbaijan'], games: ['flags', 'match', 'tf', 'slide'] },
-  { id: 'castle', name: t('Sirli qala', 'Таинственный замок', 'Mystery Castle'), emoji: '🏰', grad: 'from-violet-300 to-fuchsia-300', cats: ['time', 'language', 'logic'], games: ['slide', 'diff', 'memory', 'find'] },
-  { id: 'champ', name: t('Ağıllılar çempionatı', 'Чемпионат умников', 'Brainiac Championship'), emoji: '🏆', grad: 'from-amber-300 to-orange-300', cats: ['general', 'azerbaijan', 'math', 'logic', 'time', 'language', 'colors'], games: ['tf', 'riddle', 'maze', 'diff'] },
+  { id: 'colors', name: t('Rənglər adası', 'Остров цветов', 'Colour Island'), emoji: '🎨', grad: 'bg-pink-100', cats: ['colors'], games: ['sort', 'odd', 'missing', 'memory'] },
+  { id: 'animals', name: t('Heyvanlar aləmi', 'Мир животных', 'Animal Kingdom'), emoji: '🦁', grad: 'bg-lime-100', cats: ['general'], filter: (q) => /^(anm|brd|plt|nat)/.test(q.id), games: ['shadow', 'match', 'memory', 'find'] },
+  { id: 'math', name: t('Riyaziyyat dağı', 'Гора математики', 'Maths Mountain'), emoji: '⛰️', grad: 'bg-sky-100', cats: ['math'], games: ['order', 'riddle', 'missing', 'sequence'] },
+  { id: 'logic', name: t('Məntiq meşəsi', 'Лес логики', 'Logic Forest'), emoji: '🌲', grad: 'bg-emerald-100', cats: ['logic'], games: ['sequence', 'maze', 'odd', 'missing'] },
+  { id: 'space', name: t('Kosmos dünyası', 'Космический мир', 'Space World'), emoji: '🚀', grad: 'bg-indigo-100', cats: ['general'], filter: (q) => /^(spc|pln|sci|geo)/.test(q.id), games: ['tf', 'memory', 'find', 'maze'] },
+  { id: 'azerbaijan', name: t('Azərbaycanı kəşf et', 'Открой Азербайджан', 'Discover Azerbaijan'), emoji: '🇦🇿', grad: 'bg-cyan-100', cats: ['azerbaijan'], games: ['flags', 'match', 'tf', 'slide'] },
+  { id: 'castle', name: t('Sirli qala', 'Таинственный замок', 'Mystery Castle'), emoji: '🏰', grad: 'bg-violet-100', cats: ['time', 'language', 'logic'], games: ['slide', 'diff', 'memory', 'find'] },
+  { id: 'champ', name: t('Ağıllılar çempionatı', 'Чемпионат умников', 'Brainiac Championship'), emoji: '🏆', grad: 'bg-amber-100', cats: ['general', 'azerbaijan', 'math', 'logic', 'time', 'language', 'colors'], games: ['tf', 'riddle', 'maze', 'diff'] },
 ];
 export const WORLD: Record<string, World> = Object.fromEntries(WORLDS.map((w) => [w.id, w]));
 
