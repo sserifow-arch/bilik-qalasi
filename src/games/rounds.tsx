@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useMemo, useState, type ReactNode } from 'react';
 import { pick, sample, shuffle } from '../lib/util';
 import { sfx } from '../lib/sound';
@@ -50,7 +51,7 @@ function Rounds({ make, rounds = 5, onDone }: { make: () => Round; rounds?: numb
               picked === null ? 'bg-white' : k === r.correct ? 'bk-bounce bg-emerald-200' : k === picked ? 'bk-shake bg-rose-200' : 'bg-white opacity-50'
             }`}
           >
-            {o}
+            <Emo e={o} />
           </button>
         ))}
       </div>
@@ -68,7 +69,7 @@ export function ShadowGame({ level, onDone }: GameProps) {
       make={() => {
         const opts = sample(Math.random, SHADOW, k);
         const correct = Math.floor(Math.random() * k);
-        return { show: <span className="bk-silhouette text-[110px] leading-none">{opts[correct]}</span>, options: opts, correct };
+        return { show: <Emo e={opts[correct]} className="bk-silhouette text-[110px] leading-none" />, options: opts, correct };
       }}
     />
   );
@@ -113,7 +114,7 @@ export function MissingGame({ level, onDone }: GameProps) {
             <div className="grid grid-cols-3 gap-2">
               {grid.flat().map((v, i) => (
                 <span key={i} className={`grid h-16 w-16 place-items-center rounded-2xl text-4xl ${i === hole ? 'bg-amber-100 ring-4 ring-amber-300' : 'bg-brand-50'}`}>
-                  {i === hole ? '❓' : v}
+                  <Emo e={i === hole ? '❓' : v} />
                 </span>
               ))}
             </div>

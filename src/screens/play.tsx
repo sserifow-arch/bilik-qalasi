@@ -10,22 +10,23 @@ import { genMath, genPattern, genSequence } from '../engine/generators';
 import { clamp, dateKey, hashStr, mulberry32, shuffle, weekKey } from '../lib/util';
 import { WORLD, stagesOf, starsFromScore, GAME_EMOJI, type GameId } from '../data/worlds';
 import { QuizRunner, type QuizResult } from '../components/QuizRunner';
-import { Btn, Card, Confetti, Screen, Stars, TopBar } from '../components/ui';
+import { Badge, Btn, Card, Confetti, Screen, Stars, TopBar } from '../components/ui';
+import { Emo } from '../components/Emo';
 import { Mascot } from '../components/Mascot';
 import type { StrKey } from '../i18n/strings';
 import { FlagsGame, MatchGame, MemoryGame, SortGame, type GameProps } from '../games/pairs';
 import { DiffGame, FindGame, MazeGame, OrderGame, SlideGame } from '../games/boards';
 import { MissingGame, OddGame, ShadowGame } from '../games/rounds';
-import { DetectiveGame, MysteryGame } from '../games/explore';
+import { DetectiveGame, MapFindGame, MysteryGame } from '../games/explore';
 import { sfx } from '../lib/sound';
 
 const COMPONENT: Partial<Record<GameId, ComponentType<GameProps>>> = {
-  match: MatchGame, flags: FlagsGame, memory: MemoryGame, sort: SortGame, order: OrderGame, diff: DiffGame, find: FindGame, maze: MazeGame, slide: SlideGame, shadow: ShadowGame, odd: OddGame, missing: MissingGame, detective: DetectiveGame, mystery: MysteryGame,
+  match: MatchGame, flags: FlagsGame, memory: MemoryGame, sort: SortGame, order: OrderGame, diff: DiffGame, find: FindGame, maze: MazeGame, slide: SlideGame, shadow: ShadowGame, odd: OddGame, missing: MissingGame, detective: DetectiveGame, mystery: MysteryGame, mapfind: MapFindGame,
 };
 /** Sual əsaslı mini oyunlar */
 const QUIZ_GAMES: GameId[] = ['tf', 'riddle', 'sequence'];
 const HINT: Partial<Record<GameId, StrKey>> = {
-  match: 'h_match', flags: 'h_flags', memory: 'h_memory', sort: 'h_sort', order: 'h_order', diff: 'h_diff', maze: 'h_maze', slide: 'h_slide', shadow: 'h_shadow', odd: 'h_odd', missing: 'h_missing', sequence: 'h_sequence', detective: 'h_detective', mystery: 'h_mystery',
+  match: 'h_match', flags: 'h_flags', memory: 'h_memory', sort: 'h_sort', order: 'h_order', diff: 'h_diff', maze: 'h_maze', slide: 'h_slide', shadow: 'h_shadow', odd: 'h_odd', missing: 'h_missing', sequence: 'h_sequence', detective: 'h_detective', mystery: 'h_mystery', mapfind: 'h_mapfind',
 };
 
 export const gameTitleKey = (g: GameId) => ('g_' + (g === 'flags' ? 'flags' : g)) as StrKey;
@@ -168,6 +169,27 @@ export function GameHost({ session, game }: { session: Session; game: GameId }) 
   const level = gameLevel(session, p);
   const [from] = useState(() => ({ xp: p.xp, coins: p.coins }));
   const built = useMemo(() => (QUIZ_GAMES.includes(game) ? buildQuestions(session, p, game) : null), [session, game]);
+  const [started, setStarted] = useState(false);
+  if (!started)
+    return (
+      <Screen>
+        <TopBar title={t(gameTitleKey(game))} />
+        <div className="bk-pop mt-4 rounded-[32px] bg-brand-50 px-6 pb-6 pt-8 text-center">
+          <div className="mx-auto grid h-32 w-32 place-items-center rounded-full bg-white shadow-[0_10px_30px_-12px_rgba(104,68,245,.5)]">
+            <Emo e={GAME_EMOJI[game]} className="bk-float text-7xl" />
+          </div>
+          <h2 className="mt-5 text-[26px] font-black leading-tight text-ink">{t(gameTitleKey(game))}</h2>
+          {HINT[game] && <p className="mt-2 text-lg font-bold leading-snug text-ink/70">{t(HINT[game]!)}</p>}
+          <div className="mt-4 flex justify-center gap-2">
+            <Badge tone="brand">{t('levelShort', { n: level })}</Badge>
+            {session.kind === 'free' && <Badge tone="amber">+5 🪙 · {t('oncePerDay')}</Badge>}
+          </div>
+        </div>
+        <Btn kind="success" className="mt-5 w-full !py-4 !text-xl" onClick={() => (sfx.tap(), (start.current = Date.now()), setStarted(true))}>
+          ▶ {t('play')}
+        </Btn>
+      </Screen>
+    );
   if (built)
     return (
       <QuizRunner
@@ -180,7 +202,7 @@ export function GameHost({ session, game }: { session: Session; game: GameId }) 
   const C = COMPONENT[game]!;
   return (
     <Screen>
-      <TopBar title={`${GAME_EMOJI[game]} ${t(gameTitleKey(game))}`} />
+      <TopBar title={t(gameTitleKey(game))} />
       {HINT[game] && (
         <div className="bk-pop mb-4 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3">
           <span className="text-2xl" aria-hidden>

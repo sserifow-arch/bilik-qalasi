@@ -6,6 +6,7 @@ import { mulberry32, pick } from '../lib/util';
 import { canRead, readAloud, sfx } from '../lib/sound';
 import { Btn, Card, Confetti, Screen, TopBar } from './ui';
 import { Mascot } from './Mascot';
+import { Emo } from './Emo';
 
 interface Item {
   p: Prepared;
@@ -181,7 +182,11 @@ export function QuizRunner({
       )}
 
       <Card className="bk-pop text-center" key={i}>
-        {q.img && <div className={`mb-2 leading-tight ${[...q.img].length > 3 ? 'text-4xl tracking-wider' : 'text-6xl'}`}>{q.img}</div>}
+        {q.img && (
+          <div className={`mb-3 flex justify-center leading-tight ${[...q.img].length > 3 ? 'text-4xl' : 'text-7xl'}`}>
+            <Emo e={q.img} />
+          </div>
+        )}
         {it.tf && <div className="mb-1 text-sm font-black uppercase tracking-wide text-teal-600">{t('tfPrompt')}</div>}
         <p className="whitespace-pre-line text-[21px] font-extrabold leading-snug text-ink">{qText}</p>
         {canRead(lang) && (
@@ -222,7 +227,7 @@ export function QuizRunner({
                       : 'border-line bg-white text-ink shadow-[0_4px_0_#e3def5]'
               }`}
             >
-              {o}
+              {allPics ? <Emo e={o} /> : o}
               {state === 'ok' && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xl" aria-label="✓">✓</span>}
               {state === 'bad' && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xl" aria-label="✗">✗</span>}
             </button>

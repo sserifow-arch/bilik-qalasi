@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useProfile, useStore, type PlayMode } from '../lib/store';
 import { CATEGORIES, type Category } from '../lib/types';
-import { Card, Screen, TopBar } from '../components/ui';
+import { Card, IconTile, Screen, TopBar } from '../components/ui';
 import type { StrKey } from '../i18n/strings';
 import { CAT_EMOJI } from './main';
 
@@ -36,7 +36,7 @@ export function ModesScreen() {
       <div className="space-y-3">
         {MODES.map((m) => (
           <Card key={m.id} onClick={() => start(m.id)} className="flex items-center gap-4">
-            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${m.tint}`}>{m.emoji}</span>
+            <IconTile emoji={m.emoji} tint={m.tint} />
             <div className="min-w-0 flex-1">
               <div className="text-lg font-black text-ink">{t(('mode_' + m.id) as StrKey)}</div>
               <div className="text-sm font-bold leading-snug text-muted">{t(('mode_' + m.id + '_d') as StrKey)}</div>

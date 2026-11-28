@@ -3,8 +3,11 @@ import { useProfile, useStore } from '../lib/store';
 import { shuffle } from '../lib/util';
 import { sfx, canRead, readAloud } from '../lib/sound';
 import { Btn, Card } from '../components/ui';
+import { Emo } from '../components/Emo';
 import { LANDMARKS, lmKey } from '../data/landmarks';
 import { MYSTERY } from '../data/mystery';
+import { TRAVEL } from '../data/travel';
+import { CAUCASUS, PIN, WorldMap, type MapView, type PinState } from '../components/WorldMap';
 import type { T3 } from '../lib/types';
 import type { GameProps } from './pairs';
 
@@ -53,7 +56,9 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
       </div>
       <Card className="bk-pop" key={i}>
         <div className="flex items-center gap-3">
-          <span className={`text-5xl ${done ? 'bk-pop' : ''}`}>{done ? r.emoji : icon}</span>
+          <span className={`grid h-20 w-20 shrink-0 place-items-center rounded-2xl ${done ? 'bg-emerald-50' : 'bg-amber-50'}`}>
+            <Emo key={`${i}-${shown}-${done}`} e={done ? r.emoji : icon} className={`text-5xl ${done ? 'bk-reveal' : 'bk-wobble'}`} />
+          </span>
           <div className="flex-1 text-sm font-black uppercase tracking-wide text-brand-600">{t('cluesShown', { n: shown, m: 3 })}</div>
           {canRead(lang) && (
             <button aria-label={t('readAloud')} onClick={() => readAloud(clueText, lang)} className="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-lg">
@@ -89,7 +94,7 @@ function ClueGame({ rounds, showNames, picOptions, onDone, onRight, icon }: { ro
             >
               {state === 'ok' && <span aria-hidden>✓</span>}
               {state === 'bad' && <span aria-hidden>✗</span>}
-              {picOptions && <span className="text-4xl">{o.emoji}</span>}
+              {picOptions && <Emo e={o.emoji} className="text-4xl" />}
               {showNames && <span className={picOptions ? 'text-sm' : 'text-lg'}>{L(o.name)}</span>}
             </button>
           );
@@ -138,4 +143,79 @@ export function MysteryGame({ level, onDone }: GameProps) {
     });
   }, []);
   return <ClueGame rounds={rounds} icon="🎁" showNames={level >= 2} picOptions onDone={onDone} />;
+}
+
+/** Xəritədə tap: ölkənin adı (kiçiklərə bayrağı da) verilir, uşaq xəritədə yerini tapır */
+export function MapFindGame({ level, onDone }: GameProps) {
+  const { t, L } = useStore();
+  const rounds = useMemo(() => shuffle(Math.random, TRAVEL.filter((c) => PIN[c.id])).slice(0, level <= 2 ? 5 : 7), []);
+  const [i, setI] = useState(0);
+  const [view, setView] = useState<MapView>('world');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [tries, setTries] = useState(0);
+  const [ok, setOk] = useState(0);
+  const c = rounds[i];
+  const done = picked === c.id || tries >= 2;
+  const pick = (id: string) => {
+    if (done) return;
+    if (id === c.id) {
+      sfx.ok();
+      setPicked(id);
+      if (tries === 0) setOk((x) => x + 1);
+    } else {
+      sfx.bad();
+      setPicked(id);
+      setTries((x) => x + 1);
+    }
+  };
+  const next = () => {
+    if (i + 1 >= rounds.length) return onDone(ok / rounds.length);
+    setI(i + 1);
+    setPicked(null);
+    setTries(0);
+    setView('world');
+  };
+  const pins: Record<string, PinState> = {};
+  for (const x of TRAVEL) pins[x.id] = { showFlag: false };
+  if (picked && picked !== c.id) pins[picked] = { tone: 'bad', showFlag: true };
+  if (done) pins[c.id] = { tone: picked === c.id ? 'ok' : 'target', showFlag: true };
+  return (
+    <>
+      <div className="mb-3 flex gap-1.5">
+        {rounds.map((_, k) => (
+          <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-brand-500' : k === i ? 'bg-amber-400' : 'bg-brand-100'}`} />
+        ))}
+      </div>
+      <Card className="bk-pop mb-3 flex items-center gap-3" key={i}>
+        {level <= 3 ? <Emo e={c.flag} className="text-4xl" /> : <span className="text-4xl">📍</span>}
+        <span className="flex-1 text-lg font-black leading-tight text-ink">{t('findOnMap', { c: L(c.name) })}</span>
+      </Card>
+      <div className="flex gap-2">
+        {view !== 'world' && (
+          <button onClick={() => setView('world')} className="mb-2 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-black text-brand-700">
+            ← {t('viewWorld')}
+          </button>
+        )}
+      </div>
+      <div className="overflow-x-auto rounded-3xl border border-line bg-[#dbeefe]">
+        <WorldMap view={view === 'az' ? 'cau' : view} onView={(v) => setView(v === 'az' ? 'cau' : v)} onPick={pick} pins={pins} labels={level <= 2 || view !== 'world'} className={view === 'world' ? 'min-w-[760px]' : ''} />
+      </div>
+      {view === 'world' && !done && <p className="mt-2 px-1 text-sm font-bold text-muted">{t('mapGameHint')}</p>}
+      {picked && picked !== c.id && !done && <p className="bk-shake mt-2 px-1 font-black text-amber-700">{t('mapTryAgain')}</p>}
+      {done && (
+        <Card className={`bk-pop mt-3 !border-2 ${picked === c.id ? '!border-emerald-200 !bg-emerald-50' : '!border-amber-200 !bg-amber-50'}`}>
+          <p className={`text-lg font-black ${picked === c.id ? 'text-emerald-700' : 'text-amber-800'}`}>
+            {picked === c.id ? `✓ ${t('correctShort')}` : `${t('mapShown')}`}
+          </p>
+          <p className="mt-1 font-bold text-ink/70">
+            {L(c.name)} · {t('capital')}: {L(c.capital)}
+          </p>
+          {CAUCASUS.has(c.id) && <p className="mt-1 text-sm font-bold text-muted">{t('mapCauNote')}</p>}
+          <Btn className="mt-3 w-full" onClick={next}>
+            {i + 1 >= rounds.length ? t('finish') : t('next') + ' →'}
+          </Btn>
+        </Card>
+      )}
+    </>
+  );
 }

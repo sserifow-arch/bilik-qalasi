@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useMemo, useState } from 'react';
 import { useProfile, useStore, type Route } from '../lib/store';
 import { dailyDiscovery } from '../lib/discovery';
@@ -32,7 +33,7 @@ export function DiscoveryScreen() {
     <Screen>
       <TopBar title={t('discovery')} />
       <Card className="bk-pop text-center">
-        <div className="text-8xl leading-none">{d.emoji}</div>
+        <div className="text-8xl leading-none"><Emo e={d.emoji} /></div>
         <h2 className="mt-3 text-2xl font-black text-ink">{L(d.title)}</h2>
         <p className="font-bold text-muted">{L(d.sub)}</p>
         <p className="mt-3 text-[17px] font-bold leading-snug text-slate-700">{L(d.fact)}</p>
@@ -55,7 +56,7 @@ export function DiscoveryScreen() {
                 state === 'ok' ? 'bg-emerald-500 text-white' : state === 'bad' ? 'bk-shake bg-rose-500 text-white' : state === 'dim' ? 'bg-white opacity-50' : 'bg-white text-ink'
               }`}
             >
-              <span className="text-3xl">{d.optionIcons[k]}</span>
+              <Emo e={d.optionIcons[k]} className="text-3xl" />
               <span className="flex-1 text-left">{L(o)}</span>
               {state === 'ok' && <span aria-hidden>✓</span>}
               {state === 'bad' && <span aria-hidden>✗</span>}
@@ -107,7 +108,7 @@ export function AtlasScreen() {
           const got = !!p.awarded[stampKey(c.id)];
           return (
             <button key={c.id} onClick={() => go({ name: 'country', id: c.id })} aria-label={L(c.name)} className={`grid aspect-square place-items-center rounded-2xl text-3xl ${got ? 'bg-white shadow-sm' : 'bg-slate-100'}`}>
-              <span className={got ? '' : 'opacity-30 grayscale'}>{c.flag}</span>
+              <Emo e={c.flag} className={got ? '' : 'opacity-30 grayscale'} />
             </button>
           );
         })}
@@ -119,9 +120,9 @@ export function AtlasScreen() {
           const got = !!p.awarded[lmKey(l.id)];
           return (
             <Card key={l.id} onClick={() => (got ? setOpen(l) : go({ name: 'game', session: { kind: 'free', game: 'detective' }, game: 'detective' }))} className={`!p-3 text-center ${got ? '' : '!bg-slate-100 !shadow-none'}`}>
-              <div className={`text-4xl ${got ? '' : 'opacity-30 grayscale'}`}>{l.emoji}</div>
+              <div className={`text-4xl ${got ? '' : 'opacity-30 grayscale'}`}><Emo e={l.emoji} /></div>
               <div className="mt-1 text-xs font-extrabold leading-tight text-slate-700">{got ? L(l.name) : '?'}</div>
-              <div className="text-sm">{l.flag}</div>
+              <div className="text-sm"><Emo e={l.flag} /></div>
             </Card>
           );
         })}
@@ -131,10 +132,10 @@ export function AtlasScreen() {
       {open && (
         <Sheet onClose={() => setOpen(null)}>
           <div className="text-center">
-            <div className="text-7xl">{open.emoji}</div>
+            <div className="text-7xl"><Emo e={open.emoji} /></div>
             <h3 className="mt-2 text-2xl font-black text-ink">{L(open.name)}</h3>
             <p className="font-bold text-muted">
-              {open.flag} {L(open.country)} · {L(open.place)}
+              <Emo e={open.flag} /> {L(open.country)} · {L(open.place)}
             </p>
             <p className="mt-3 font-bold leading-snug text-slate-700">{L(open.fact)}</p>
           </div>
@@ -173,7 +174,7 @@ export function GamesHub() {
           <div className="grid grid-cols-2 gap-3">
             {gr.games.map((g) => (
               <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="flex min-h-[112px] flex-col justify-between">
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl text-3xl ${gr.tint}`}>{GAME_EMOJI[g]}</span>
+                <span className={`grid h-12 w-12 place-items-center rounded-2xl text-3xl ${gr.tint}`}><Emo e={GAME_EMOJI[g]} /></span>
                 <span className="mt-2 flex items-end justify-between gap-1">
                   <span className="font-black leading-tight text-ink">{t(gameTitleKey(g))}</span>
                   {!played.has(g) && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-700">{t('newTag')}</span>}

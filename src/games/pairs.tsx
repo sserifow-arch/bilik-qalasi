@@ -4,6 +4,7 @@ import { useStore } from '../lib/store';
 import { sample, shuffle } from '../lib/util';
 import { sfx } from '../lib/sound';
 import { COUNTRIES } from '../data/countries';
+import { Emo } from '../components/Emo';
 import { Card } from '../components/ui';
 
 export interface GameProps {
@@ -58,7 +59,7 @@ function PairMatch({ pairs, onDone }: { pairs: { left: string; right: string; bi
               done.has(p.i) ? 'bg-emerald-100 text-emerald-700 opacity-60' : sel === p.i ? 'bg-brand-500 text-white' : 'bg-white'
             }`}
           >
-            {p.left}
+            <Emo e={p.left} />
           </button>
         ))}
       </div>
@@ -70,7 +71,7 @@ function PairMatch({ pairs, onDone }: { pairs: { left: string; right: string; bi
             onClick={() => tapRight(p.i)}
             className={`flex min-h-[60px] w-full items-center justify-center rounded-2xl bg-white px-2 py-2 text-center shadow-sm transition ${p.big ? 'text-[17px] font-extrabold' : 'text-4xl'} ${done.has(p.i) ? 'bg-emerald-100 opacity-60' : ''} ${bad === p.i ? 'bk-shake bg-rose-100' : ''}`}
           >
-            {p.right}
+            <Emo e={p.right} />
           </button>
         ))}
       </div>
@@ -142,7 +143,7 @@ export function MemoryGame({ level, onDone }: GameProps) {
                 shown ? (done.has(i) ? 'bg-emerald-100' : 'bg-white') : 'bg-brand-500 text-white'
               }`}
             >
-              {shown ? c : '?'}
+              {shown ? <Emo e={c} size="0.95em" className="bk-pop" /> : <span className="text-3xl font-black">?</span>}
             </button>
           );
         })}
@@ -206,11 +207,11 @@ export function SortGame({ level, onDone }: GameProps) {
             onClick={() => sel && drop(sel, b)}
             className={`min-h-[120px] rounded-3xl border-4 border-dashed bg-white p-2 text-center ${sel ? 'border-brand-500' : 'border-slate-200'} ${shakeBin === b ? 'bk-shake border-rose-300' : ''}`}
           >
-            <div className="text-2xl">{COLOR_ITEMS[b].emoji}</div>
+            <div className="text-2xl"><Emo e={COLOR_ITEMS[b].emoji} /></div>
             <div className="text-xs font-extrabold text-slate-600">{L(COLOR_ITEMS[b].name)}</div>
             <div className="mt-1 flex flex-wrap justify-center gap-0.5 text-2xl">
               {items.filter((x) => placed[x.id] === b).map((x) => (
-                <span key={x.id}>{x.e}</span>
+                <Emo key={x.id} e={x.e} />
               ))}
             </div>
           </div>
@@ -239,14 +240,14 @@ export function SortGame({ level, onDone }: GameProps) {
                 className={`grid h-16 w-16 touch-none place-items-center rounded-2xl text-4xl shadow-sm ${sel === x.id ? 'bg-brand-100 ring-4 ring-brand-500' : 'bg-brand-50'}`}
                 style={drag?.id === x.id ? { opacity: 0.35 } : undefined}
               >
-                {x.e}
+                <Emo e={x.e} />
               </button>
             ))}
         </div>
       </Card>
       {drag && (
         <div className="pointer-events-none fixed z-50 text-5xl" style={{ left: drag.x - 26, top: drag.y - 30 }}>
-          {items.find((x) => x.id === drag.id)?.e}
+          <Emo e={items.find((x) => x.id === drag.id)?.e ?? ''} />
         </div>
       )}
     </>

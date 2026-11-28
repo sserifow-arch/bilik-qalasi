@@ -1,5 +1,6 @@
 import { StoreProvider, useStore } from './lib/store';
 import { Toasts } from './components/ui';
+import { Celebration } from './components/Celebration';
 import { Logo } from './components/Mascot';
 import { Categories, Daily, GamesScreen, Home, LangSelect, MapScreen, Profiles, Register, Welcome, WorldScreen } from './screens/main';
 import { GameHost, QuizHost, ResultScreen } from './screens/play';
@@ -7,6 +8,7 @@ import { Achievements, Leaderboard, Weekly, useChampionCheck } from './screens/c
 import { Help, Parent, ProfileScreen, Settings } from './screens/parent';
 import { ModesScreen } from './screens/modes';
 import { CountryScreen, Passport } from './screens/travel';
+import { MapScreen2 } from './screens/map';
 import { AtlasScreen, DiscoveryScreen, GamesHub, TAB_NAMES, TabBar } from './screens/hub';
 
 const NO_PROFILE = new Set(['welcome', 'lang', 'register', 'profiles']);
@@ -37,7 +39,7 @@ function Router() {
     case 'categories': return <Categories />;
     case 'quiz': return <QuizHost key={keyOf(route)} session={route.session} />;
     case 'game': return <GameHost key={keyOf(route)} session={route.session} game={route.game} />;
-    case 'result': return <ResultScreen session={route.session} ok={route.ok} n={route.n} score={route.score} />;
+    case 'result': return <ResultScreen session={route.session} ok={route.ok} n={route.n} score={route.score} from={route.from} />;
     case 'map': return <MapScreen />;
     case 'world': return <WorldScreen id={route.id} />;
     case 'games': return <GamesScreen kind={route.kind} />;
@@ -55,6 +57,7 @@ function Router() {
     case 'gameshub': return <GamesHub />;
     case 'atlas': return <AtlasScreen />;
     case 'discovery': return <DiscoveryScreen />;
+    case 'worldmap': return <MapScreen2 />;
   }
 }
 
@@ -69,6 +72,7 @@ export default function App() {
       <Router />
       <Tabs />
       <Toasts />
+      <Celebration />
     </StoreProvider>
   );
 }

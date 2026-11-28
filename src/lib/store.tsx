@@ -33,7 +33,8 @@ export type Route =
   | { name: 'country'; id: string }
   | { name: 'gameshub' }
   | { name: 'atlas' }
-  | { name: 'discovery' };
+  | { name: 'discovery' }
+  | { name: 'worldmap' };
 
 /** Oyun sessiyasının mənbəyi — nəticə harada qeyd olunacağını müəyyən edir */
 export type Session =
@@ -76,6 +77,8 @@ interface Ctx {
   award: (key: string, r: Reward, toast?: { emoji: string; title: string }) => boolean;
   stage: (id: string, stars: number) => number;
   toasts: Toast[];
+  celebrate: string[];
+  dismissCelebrate: () => void;
   pushToast: (t: Omit<Toast, 'id'>) => void;
 }
 
@@ -90,6 +93,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const stackRef = useRef(stack);
   stackRef.current = stack;
   const [toasts, setToasts] = useState<Toast[]>([]);
+  /** yeni qazanılmış nailiyyətlər (təbrik pəncərəsi növbəsi) */
+  const [celebrate, setCelebrate] = useState<string[]>([]);
+  const dismissCelebrate = useCallback(() => setCelebrate((q) => q.slice(1)), []);
 
   const commit = useCallback((d: AppData) => {
     ref.current = d;
@@ -145,9 +151,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!cur) return;
       const [np, fresh] = checkAchievements(fn(cur), d);
       commit({ ...d, profiles: d.profiles.map((p) => (p.id === np.id ? np : p)) });
-      for (const id of fresh) {
+      if (fresh.length) {
         sfx.win();
-        pushToast({ emoji: '🏅', title: tr(np.lang, 'newAchievement'), sub: tr(np.lang, ('a_' + id) as StrKey) });
+        setCelebrate((q) => [...q, ...fresh]);
       }
     },
     [commit, pushToast],
@@ -259,8 +265,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const route = stack[stack.length - 1];
   const value = useMemo<Ctx>(
-    () => ({ ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast }),
-    [ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast],
+    () => ({ ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast, celebrate, dismissCelebrate }),
+    [ready, data, profile, lang, t, L, route, go, back, reset, tab, replace, setData, updateProfile, answer, playTime, award, stage, toasts, pushToast, celebrate, dismissCelebrate],
   );
   return <C.Provider value={value}>{children}</C.Provider>;
 }

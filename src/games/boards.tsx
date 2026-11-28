@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { pick, ri, sample, shuffle } from '../lib/util';
@@ -97,7 +98,7 @@ export function DiffGame({ level, onDone }: GameProps) {
           onClick={() => tap(i)}
           className={`grid aspect-square place-items-center rounded-xl text-[min(7.5vw,32px)] ${interactive && found.has(i) ? 'bg-emerald-200 ring-2 ring-emerald-400' : 'bg-lime-50'} ${bad === i ? 'bk-shake bg-rose-100' : ''}`}
         >
-          {e}
+          <Emo e={e} />
         </button>
       ))}
     </div>
@@ -145,7 +146,7 @@ export function FindGame({ level, onDone }: GameProps) {
     <>
       <Card className="mb-3 flex items-center justify-center gap-3">
         <span className="font-extrabold text-slate-700">{t('h_find')}</span>
-        <span className="text-5xl">{target}</span>
+        <Emo e={target} className="text-5xl" />
         <span className="font-black text-brand-600">
           {found.size}/{k}
         </span>
@@ -153,7 +154,7 @@ export function FindGame({ level, onDone }: GameProps) {
       <div className="grid gap-1 rounded-3xl bg-white p-2 shadow-sm" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
         {cells.map((e, i) => (
           <button key={i} onClick={() => tap(i)} className={`grid aspect-square place-items-center rounded-xl text-[min(7vw,30px)] ${found.has(i) ? 'bg-amber-200 ring-2 ring-amber-400' : 'bg-sky-50'}`}>
-            {e}
+            <Emo e={e} />
           </button>
         ))}
       </div>
@@ -210,6 +211,7 @@ export function MazeGame({ level, onDone }: GameProps) {
   const [pos, setPos] = useState<Cell>({ r: 1, c: 1 });
   const [moves, setMoves] = useState(0);
   const [won, setWon] = useState(false);
+  const [trail, setTrail] = useState<Set<string>>(() => new Set(['1-1']));
   const move = (dr: number, dc: number) => {
     if (won) return;
     const r = pos.r + dr, c = pos.c + dc;
@@ -219,6 +221,7 @@ export function MazeGame({ level, onDone }: GameProps) {
     }
     sfx.tap();
     setPos({ r, c });
+    setTrail((s) => new Set(s).add(`${r}-${c}`));
     setMoves((m) => m + 1);
     if (r === goal.r && c === goal.c) {
       setWon(true);
@@ -239,7 +242,7 @@ export function MazeGame({ level, onDone }: GameProps) {
   return (
     <>
       <div
-        className="mx-auto grid w-full max-w-sm touch-none overflow-hidden rounded-3xl bg-emerald-900 p-1.5 shadow-sm"
+        className="mx-auto grid w-full max-w-sm touch-none overflow-hidden rounded-3xl bg-emerald-700 p-1.5 shadow-[0_6px_0_#065f46]"
         style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}
         onTouchStart={(e) => setTouch({ x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
@@ -251,8 +254,12 @@ export function MazeGame({ level, onDone }: GameProps) {
       >
         {g.flatMap((row, r) =>
           row.map((wall, c) => (
-            <div key={`${r}-${c}`} className={`grid aspect-square place-items-center ${wall ? 'bg-emerald-800' : 'bg-lime-50'}`} style={{ fontSize: `calc(min(100vw - 40px, 384px) / ${N} * 0.75)` }}>
-              {pos.r === r && pos.c === c ? '🤖' : r === goal.r && c === goal.c ? '⭐' : ''}
+            <div
+              key={`${r}-${c}`}
+              className={`grid aspect-square place-items-center ${wall ? 'rounded-[30%] bg-emerald-600' : trail.has(`${r}-${c}`) ? 'bg-amber-100' : 'bg-amber-50'}`}
+              style={{ fontSize: `calc(min(100vw - 40px, 384px) / ${N} * 0.78)` }}
+            >
+              {pos.r === r && pos.c === c ? <Emo e="🤖" className={won ? 'bk-bounce' : ''} /> : r === goal.r && c === goal.c ? <Emo e="⭐" className="bk-float" /> : wall && (r + c) % 3 === 0 && N <= 11 ? <Emo e="🌲" size="0.6em" /> : null}
             </div>
           )),
         )}

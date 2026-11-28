@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useEffect, useMemo, useState } from 'react';
 import { useProfile, useStore } from '../lib/store';
 import { AGE_GROUPS, AGE_RANGE, ageGroupOf, type AgeGroup, type WeeklyEntry } from '../lib/types';
@@ -163,8 +164,8 @@ export function Achievements() {
           const has = p.achievements.includes(a.id);
           return (
             <Card key={a.id} className={`text-center ${has ? '!border-amber-200 !bg-amber-50' : '!bg-page !shadow-none'}`}>
-              <div className={`text-5xl ${has ? '' : 'opacity-40 grayscale'}`} aria-hidden>
-                {a.emoji}
+              <div className={`text-5xl ${has ? '' : 'opacity-40 grayscale'}`}>
+                <Emo e={a.emoji} />
               </div>
               <div className={`mt-2 font-black leading-tight ${has ? 'text-ink' : 'text-muted'}`}>{t(('a_' + a.id) as StrKey)}</div>
               <div className="mt-2">{has ? <Badge tone="green">✓ {t('unlocked')}</Badge> : <Badge tone="amber">+{a.coins} 🪙</Badge>}</div>

@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { sfx } from '../lib/sound';
 import { Mascot, type Mood } from './Mascot';
 import { ACCESSORIES } from '../data/cosmetics';
+import { Emo } from './Emo';
 
 export function Screen({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`bk-screen mx-auto min-h-screen max-w-xl px-4 pb-[calc(env(safe-area-inset-bottom)+28px)] ${className}`}>{children}</div>;
@@ -108,10 +109,10 @@ export function Avatar({ emoji, equipped = [], size = 56 }: { emoji: string; equ
   const acc = ACCESSORIES.filter((a) => equipped.includes(a.id));
   return (
     <span className="relative inline-grid shrink-0 place-items-center rounded-full bg-brand-50 ring-2 ring-white" style={{ width: size, height: size, fontSize: size * 0.58 }}>
-      <span aria-hidden>{emoji}</span>
+      <Emo e={emoji} size="1em" />
       {acc.slice(0, 2).map((a, i) => (
         <span key={a.id} aria-hidden className="absolute" style={{ fontSize: size * 0.34, ...(i === 0 ? { top: -size * 0.16, left: size * 0.3 } : { bottom: -size * 0.05, right: -size * 0.1 }) }}>
-          {a.emoji}
+          <Emo e={a.emoji} />
         </span>
       ))}
     </span>
@@ -165,6 +166,7 @@ export function Section({ title, children, right }: { title: string; children: R
 
 /** Rəngli ikon plitəsi (bütün siyahı və kartlarda eyni ölçü) */
 export function IconTile({ emoji, tint = 'bg-brand-50', size = 'md', className = '' }: { emoji: ReactNode; tint?: string; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  if (typeof emoji === 'string') emoji = <Emo e={emoji} size="1.05em" />;
   const s = size === 'sm' ? 'h-11 w-11 text-2xl rounded-xl' : size === 'lg' ? 'h-16 w-16 text-4xl rounded-2xl' : 'h-14 w-14 text-3xl rounded-2xl';
   return (
     <span className={`grid shrink-0 place-items-center ${s} ${tint} ${className}`} aria-hidden>
