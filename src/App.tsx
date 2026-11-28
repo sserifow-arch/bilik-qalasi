@@ -9,7 +9,7 @@ import { Help, Parent, ProfileScreen, Settings } from './screens/parent';
 import { ModesScreen } from './screens/modes';
 import { CountryScreen, Passport } from './screens/travel';
 import { MapScreen2 } from './screens/map';
-import { LearnStatsScreen, MistakesScreen, SchoolScreen } from './screens/learning';
+import { LearnStatsScreen, MistakesScreen, SchoolScreen, SubjectScreen, TopicScreen } from './screens/learning';
 import { AtlasScreen, DiscoveryScreen, GamesHub, TAB_NAMES, TabBar } from './screens/hub';
 
 const NO_PROFILE = new Set(['welcome', 'lang', 'register', 'profiles']);
@@ -60,6 +60,8 @@ function Router() {
     case 'discovery': return <DiscoveryScreen />;
     case 'worldmap': return <MapScreen2 />;
     case 'school': return <SchoolScreen />;
+    case 'subject': return <SubjectScreen id={route.id} grade={route.grade} />;
+    case 'topic': return <TopicScreen id={route.id} grade={route.grade} idx={route.idx} />;
     case 'mistakes': return <MistakesScreen />;
     case 'learnstats': return <LearnStatsScreen />;
   }

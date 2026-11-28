@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { AppData, Category, Lang, Profile, Question, T3 } from './types';
 import { emptyData, flushSave, loadData, saveSoon } from './storage';
 import { applyAdaptive, type AnswerMeta } from '../engine/adaptive';
+import type { SchoolMode } from '../engine/schoolbank';
 import { applyAward, applyStage, checkAchievements, freshDaily, recordAnswer as recAnswer, recordPlayTime, type Reward } from './progress';
 import { tr, type StrKey } from '../i18n/strings';
 import { setMusic, setSound, sfx, stopReading } from './sound';
@@ -36,6 +37,8 @@ export type Route =
   | { name: 'discovery' }
   | { name: 'worldmap' }
   | { name: 'school' }
+  | { name: 'subject'; id: string; grade: number }
+  | { name: 'topic'; id: string; grade: number; idx: number }
   | { name: 'mistakes' }
   | { name: 'learnstats' };
 
@@ -47,7 +50,7 @@ export type Session =
   | { kind: 'weekly' }
   | { kind: 'free'; game: GameId }
   | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category; sub?: string }
-  | { kind: 'school'; subject: string; grade: number; topic?: string }
+  | { kind: 'school'; subject: string; grade: number; topic?: string; topicIdx?: number; mode?: SchoolMode }
   | { kind: 'country'; id: string };
 
 /** Oyun rejimləri: öyrənmə (təzyiqsiz, ipucu), sürətli viktorina, çağırış (daha çətin, vaxtlı), sağ qalma (ilk səhvə qədər) */

@@ -10,6 +10,9 @@ import { Logo } from '../components/Mascot';
 import type { StrKey } from '../i18n/strings';
 import { insights, period, type Period } from '../lib/insights';
 import { skillLevel } from '../engine/adaptive';
+import { SUBJECTS, SUBJECT_BY_ID } from '../data/curriculum';
+import { TOPIC_BY_ID } from '../engine/school';
+import { strongTopics, subjectMistakes, subjectProgress, weakTopics, weekActivity } from '../engine/schoolbank';
 import { WORLD } from '../data/worlds';
 import { TRAVEL, TRAVEL_BY_ID, stampsOf } from '../data/travel';
 import { LANDMARKS, landmarksOf } from '../data/landmarks';
@@ -200,6 +203,9 @@ function ParentPanel() {
               })}
               {!CATEGORIES.some((c) => (p.stats.byCat[c]?.n ?? 0) >= 3) && <p className="font-bold text-slate-400">{t('noDataYet')}</p>}
             </Card>
+          </Section>
+          <Section title={t('schoolResults')}>
+            <SchoolParent p={p} />
           </Section>
           <Section title={t('recent')}>
             <Card className="space-y-2">
@@ -530,7 +536,67 @@ function activityName(kind: string, ref: string, t: (k: StrKey, p?: Record<strin
   if (kind === 'weekly') return '🏆 ' + t('weeklyQuiz');
   if (kind === 'mode') return '🎯 ' + t(('mode_' + ref) as StrKey);
   if (kind === 'free') return '🧩 ' + t(('g_' + ref) as StrKey);
-  if (kind === 'school') return '🎒 ' + t('school');
+  if (kind === 'school' || kind.startsWith('school-')) {
+    const subj = SUBJECT_BY_ID[ref.split('#')[0]];
+    const name = subj ? L(subj.name) : TOPIC_BY_ID[ref] ? L(TOPIC_BY_ID[ref].name) : ref === 'all' ? '' : ref;
+    const mode = kind.startsWith('school-') ? t(('sm_' + kind.slice(7)) as StrKey) : '';
+    return '🎒 ' + [name, mode].filter(Boolean).join(' · ');
+  }
   if (kind === 'country') return '🛂 ' + (TRAVEL_BY_ID[ref] ? `${TRAVEL_BY_ID[ref].flag} ${L(TRAVEL_BY_ID[ref].name)}` : ref);
   return ref;
+}
+
+/** Valideyn: Məktəbli dünyası üzrə real nəticələr */
+function SchoolParent({ p }: { p: Profile }) {
+  const { t, L } = useStore();
+  const rows = SUBJECTS.map((s) => ({ s, pr: subjectProgress(p, s), m: subjectMistakes(p, s).length })).filter((x) => x.pr.n > 0);
+  const weak = weakTopics(p).slice(0, 4);
+  const strong = strongTopics(p).slice(0, 4);
+  const wk = weekActivity(p);
+  const today = wk.perDay[wk.perDay.length - 1].n;
+  const advice = weak.length ? t('adviceWeak', { t: L(weak[0].name) }) : wk.n < 30 ? t('adviceStart') : t('adviceGood');
+  return (
+    <Card className="space-y-3">
+      <div className="flex flex-wrap gap-2 text-sm font-black">
+        <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700">{t('todayActivity', { n: today })}</span>
+        <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-700">{t('weekActivity', { n: wk.n, d: wk.days })}</span>
+      </div>
+      {rows.length ? (
+        rows.map(({ s, pr, m }) => {
+          const pc = Math.round((pr.ok / pr.n) * 100);
+          return (
+            <div key={s.id}>
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="font-black text-slate-700">
+                  {s.emoji} {L(s.name)}
+                </span>
+                <span className="font-bold text-slate-500">
+                  {t('solvedPct', { n: pr.n, p: pc })}
+                  {m > 0 && <span className="text-rose-500"> · ✗ {m}</span>}
+                </span>
+              </div>
+              <Progress value={pr.ok / pr.n} className="mt-1" color={pc >= 80 ? 'bg-emerald-500' : pc >= 50 ? 'bg-brand-500' : 'bg-amber-400'} />
+            </div>
+          );
+        })
+      ) : (
+        <p className="font-bold text-slate-400">{t('noDataYet')}</p>
+      )}
+      {weak.length + strong.length > 0 ? (
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="rounded-2xl bg-amber-50 p-2.5">
+            <div className="mb-1 text-xs font-black uppercase text-amber-700">{t('weakTopics')}</div>
+            {weak.length ? weak.map((x) => <div key={x.key} className="font-bold text-ink">{L(x.name)} · {Math.round(x.acc * 100)}%</div>) : <div className="font-bold text-slate-400">—</div>}
+          </div>
+          <div className="rounded-2xl bg-emerald-50 p-2.5">
+            <div className="mb-1 text-xs font-black uppercase text-emerald-700">{t('strongTopics')}</div>
+            {strong.length ? strong.map((x) => <div key={x.key} className="font-bold text-ink">{L(x.name)} · {Math.round(x.acc * 100)}%</div>) : <div className="font-bold text-slate-400">—</div>}
+          </div>
+        </div>
+      ) : (
+        rows.length > 0 && <p className="text-sm font-bold text-slate-400">{t('needMoreData')}</p>
+      )}
+      <p className="rounded-2xl bg-page px-3 py-2 text-sm font-bold text-ink">💡 {advice}</p>
+    </Card>
+  );
 }

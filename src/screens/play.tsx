@@ -9,6 +9,8 @@ import { TRAVEL_BY_ID, stampKey } from '../data/travel';
 import { genMath, genPattern, genSequence, generate } from '../engine/generators';
 import { BANK_BY_ID } from '../engine/bank';
 import { TOPIC_BY_ID, schoolQuestion } from '../engine/school';
+import { ExamRunner } from '../components/ExamRunner';
+import { buildSchool, examSeconds, weekActivity, WEEK_GOAL } from '../engine/schoolbank';
 import { SUBJECT_BY_ID, ageOfGrade } from '../data/curriculum';
 import { clamp, dateKey, hashStr, mulberry32, shuffle, weekKey } from '../lib/util';
 import { WORLD, stagesOf, starsFromScore, GAME_EMOJI, type GameId } from '../data/worlds';
@@ -48,7 +50,7 @@ function sessionDiff(s: Session, p: Profile): number {
 export const gameLevel = (s: Session, p: Profile) => clamp(sessionDiff(s, p) + groupIndex(ageGroupOf(p.age)) - 1, 1, 5);
 
 /** Sessiya üçün suallar */
-export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Question[]; timer: number; tf: number; seed: number } {
+export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Question[]; timer: number; tf: number; seed: number; exam?: { sec: number } } {
   const seed = Date.now();
   const rng = mulberry32(seed);
   const g = ageGroupOf(p.age);
@@ -84,10 +86,9 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
     return { qs: shuffle(rng, pool).slice(0, 5), timer: 0, tf: 0, seed };
   }
   if (s.kind === 'school') {
-    const subj = SUBJECT_BY_ID[s.subject];
-    if (s.topic && TOPIC_BY_ID[s.topic]) return { qs: Array.from({ length: 8 }, () => schoolQuestion(s.topic!, rng)), timer: 0, tf: 0, seed };
-    const prof = { ...p, age: ageOfGrade(s.grade) };
-    return { qs: pickQuestions({ profile: prof, cats: CATEGORIES, n: 8, rng, filter: (q) => subj.subs.includes(q.sub) }).filter((q) => !q.gen && subj.subs.includes(q.sub)), timer: 0, tf: 0, seed };
+    const qs = buildSchool(s, p, rng);
+    const mode = s.mode ?? 'practice';
+    return { qs, timer: 0, tf: 0, seed, exam: mode === 'exam' ? { sec: examSeconds(s.grade, qs.length) } : mode === 'test' || mode === 'mixed' ? { sec: 0 } : undefined };
   }
   if (s.kind === 'mode' && s.mode === 'review') return { qs: reviewQuestions(p, rng, s.sub), timer: 0, tf: 0, seed };
   if (s.kind === 'mode') {
@@ -137,7 +138,13 @@ export function sessionTitle(s: Session, t: (k: StrKey, p?: Record<string, strin
   if (s.kind === 'daily') return t('dailyTask');
   if (s.kind === 'weekly') return t('weeklyQuiz');
   if (s.kind === 'free') return t(gameTitleKey(s.game));
-  if (s.kind === 'school') return `${t(('subj_' + s.subject) as StrKey)} · ${t('gradeN', { n: s.grade })}${s.topic && TOPIC_BY_ID[s.topic] ? ' · ' + L(TOPIC_BY_ID[s.topic].name) : ''}`;
+  if (s.kind === 'school') {
+    const subj = SUBJECT_BY_ID[s.subject];
+    const head = s.mode === 'mixed' ? t('sm_mixed') : subj ? L(subj.name) : '';
+    const tp = s.topic && TOPIC_BY_ID[s.topic] ? L(TOPIC_BY_ID[s.topic].name) : s.topicIdx != null && subj?.topics[s.topicIdx] ? L(subj.topics[s.topicIdx].name) : '';
+    const mode = s.mode === 'test' && tp ? t('sm_topictest') : s.mode && s.mode !== 'practice' && s.mode !== 'mixed' ? t(('sm_' + s.mode) as StrKey) : '';
+    return [head, tp || t('gradeN', { n: s.grade }), mode].filter(Boolean).join(' · ');
+  }
   if (s.kind === 'country') return `${TRAVEL_BY_ID[s.id]?.flag ?? ''} ${L(TRAVEL_BY_ID[s.id]?.name ?? s.id)}`;
   if (s.kind === 'mode') return t(('mode_' + s.mode) as StrKey) + (s.cat ? ' · ' + t(('cat_' + s.cat) as StrKey) : s.n ? ' · ' + t('nQuestions', { n: s.n }) : '');
   const def = stagesOf(WORLD[s.worldId])[s.idx];
@@ -153,7 +160,7 @@ function useFinish() {
     updateProfile((x) => ({
       ...x,
       stats: { ...x.stats, games: x.stats.games + 1 },
-      log: [...x.log, { at: Date.now(), kind: s.kind, ref, ok, n, sec: Math.round(sec) }].slice(-100),
+      log: [...x.log, { at: Date.now(), kind: s.kind === 'school' && s.mode && s.mode !== 'practice' ? `school-${s.mode}` : s.kind, ref, ok, n, sec: Math.round(sec) }].slice(-100),
       records: s.kind === 'mode' && s.mode === 'survival' ? { ...x.records, survival: Math.max(x.records.survival, ok) } : x.records,
     }));
     const today = dateKey();
@@ -162,6 +169,16 @@ function useFinish() {
     if (s.kind === 'mode' && s.mode === 'challenge' && score >= 0.7) award(`challenge:${today}`, { coins: 15, xp: 30 }, { emoji: '⚡', title: t('mode_challenge') });
     if (s.kind === 'mode' && s.mode === 'survival' && ok > p.records.survival && ok >= 3) pushToast({ emoji: '🔥', title: t('newRecord'), sub: String(ok) });
     if (s.kind === 'stage') stage(stagesOf(WORLD[s.worldId])[s.idx].id, starsFromScore(score));
+    if (s.kind === 'school') {
+      const key = s.topic ?? (s.topicIdx != null ? `${s.subject}#${s.topicIdx}` : s.subject);
+      // sınaq imtahanı: 70%+ nəticə — gündə bir dəfə hər fənn üçün
+      if (s.mode === 'exam' && score >= 0.7) award(`exam:${s.subject}:${today}`, { coins: 20, xp: 40 }, { emoji: '🎓', title: t('examPassed') });
+      // mövzu testi: 80%+ — hər mövzu üçün bir dəfə nişan
+      if (s.mode === 'test' && (s.topic || s.topicIdx != null) && score >= 0.8) award(`topicbadge:${key}`, { coins: 15, xp: 30 }, { emoji: '🏅', title: t('topicBadge') });
+      // həftəlik hədəf
+      const wk = weekActivity(p);
+      if (wk.n + n >= WEEK_GOAL.questions) award(`weekgoal:${weekKey()}`, { coins: 25, xp: 50 }, { emoji: '🎯', title: t('weekGoalDone') });
+    }
     if (s.kind === 'free') award(`puzzle:${s.game}:${today}`, { coins: 5, xp: 10 });
     if (s.kind === 'daily') {
       updateProfile((x) => ({ ...x, daily: s.part === 'puzzle' ? { ...x.daily, puzzle: true } : { ...x.daily, [s.part]: Math.max(x.daily[s.part], n) } }));
@@ -195,6 +212,8 @@ export function QuizHost({ session }: { session: Session }) {
         <Empty emoji="📭" text={t('emptySession')} />
       </Screen>
     );
+  if (built.exam)
+    return <ExamRunner title={sessionTitle(session, t, L)} questions={built.qs} totalSec={built.exam.sec} onDone={(r: QuizResult) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec, from)} />;
   return (
     <QuizRunner
       title={sessionTitle(session, t, L)}
