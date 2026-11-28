@@ -2,20 +2,33 @@ export type Lang = 'az' | 'ru' | 'en';
 export const LANGS: Lang[] = ['az', 'ru', 'en'];
 export type T3 = Record<Lang, string>;
 
-/** a: 3–5, b: 6–8, c: 9–12, d: 13–15 */
+/** a: 4–6 (məktəbəqədər), b: 7–9, c: 10–12, d: 13–15 */
 export type AgeGroup = 'a' | 'b' | 'c' | 'd';
 export const AGE_GROUPS: AgeGroup[] = ['a', 'b', 'c', 'd'];
-export const AGE_RANGE: Record<AgeGroup, [number, number]> = { a: [3, 5], b: [6, 8], c: [9, 12], d: [13, 15] };
-export const ageGroupOf = (age: number): AgeGroup => (age <= 5 ? 'a' : age <= 8 ? 'b' : age <= 12 ? 'c' : 'd');
+export const AGE_RANGE: Record<AgeGroup, [number, number]> = { a: [4, 6], b: [7, 9], c: [10, 12], d: [13, 15] };
+/** Qeydiyyatda seçilə bilən yaşlar */
+export const MIN_AGE = 4;
+export const MAX_AGE = 15;
+export const ageGroupOf = (age: number): AgeGroup => (age <= 6 ? 'a' : age <= 9 ? 'b' : age <= 12 ? 'c' : 'd');
+/** Hər yaş qrupu üçün icazə verilən çətinlik aralığı */
+export const DIFF_BAND: Record<AgeGroup, [number, number]> = { a: [1, 3], b: [1, 4], c: [2, 5], d: [2, 5] };
 export const groupIndex = (g: AgeGroup) => AGE_GROUPS.indexOf(g);
 
 export type Category = 'general' | 'azerbaijan' | 'math' | 'colors' | 'time' | 'language' | 'logic';
 export const CATEGORIES: Category[] = ['general', 'azerbaijan', 'math', 'logic', 'colors', 'time', 'language'];
 
+export type QuestionType = 'mc' | 'tf' | 'image' | 'calc' | 'sequence' | 'word';
+export type QuestionStatus = 'draft' | 'review' | 'approved';
+
 export interface Question {
   id: string;
   cat: Category;
+  /** alt kateqoriya (məs. animals, flag, physics) */
+  sub: string;
+  type: QuestionType;
   ages: AgeGroup[];
+  /** tövsiyə olunan dəqiq yaş */
+  age: number;
   /** 1 çox asan … 5 ekspert */
   d: number;
   img: string;
@@ -24,7 +37,15 @@ export interface Question {
   /** düzgün variantın indeksi */
   a: number;
   e: T3;
+  hint?: T3;
+  tags: string[];
+  /** öyrənmə məqsədi (bacarıq) */
+  obj: string;
+  /** tövsiyə olunan vaxt limiti, saniyə */
+  time: number;
   pts: number;
+  status: QuestionStatus;
+  src?: string;
   /** avtomatik yaradılan sual */
   gen?: boolean;
 }
@@ -71,6 +92,25 @@ export interface Profile {
   equipped: string[];
   /** idempotent mükafat açarları */
   awarded: Record<string, number>;
+  /** adaptiv çətinlik: kateqoriya → bacarıq (1..5) */
+  skill: Record<string, number>;
+  /** son fəaliyyətlər (valideyn bölməsi üçün) */
+  log: Activity[];
+  /** rekordlar */
+  records: { survival: number };
+  /** son səhv cavablanan sual id-ləri (təkrar üçün, ən çox 30) */
+  review: string[];
+}
+
+export interface Activity {
+  at: number;
+  /** sessiya növü: category, stage, daily, weekly, free, learn, quick, challenge, survival */
+  kind: string;
+  /** kateqoriya, oyun və ya dünya id-si */
+  ref: string;
+  ok: number;
+  n: number;
+  sec: number;
 }
 
 export interface WeeklyEntry {

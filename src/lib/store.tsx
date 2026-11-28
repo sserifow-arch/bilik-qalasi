@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AppData, Category, Lang, Profile, Question, T3 } from './types';
 import { emptyData, flushSave, loadData, saveSoon } from './storage';
+import { applyAdaptive, type AnswerMeta } from '../engine/adaptive';
 import { applyAward, applyStage, checkAchievements, freshDaily, recordAnswer as recAnswer, recordPlayTime, type Reward } from './progress';
 import { tr, type StrKey } from '../i18n/strings';
 import { setMusic, setSound, sfx, stopReading } from './sound';
@@ -26,7 +27,8 @@ export type Route =
   | { name: 'profile' }
   | { name: 'parent' }
   | { name: 'settings' }
-  | { name: 'help' };
+  | { name: 'help' }
+  | { name: 'modes' };
 
 /** Oyun sessiyasının mənbəyi — nəticə harada qeyd olunacağını müəyyən edir */
 export type Session =
@@ -34,7 +36,11 @@ export type Session =
   | { kind: 'stage'; worldId: string; idx: number }
   | { kind: 'daily'; part: 'logic' | 'math' | 'general' | 'puzzle' }
   | { kind: 'weekly' }
-  | { kind: 'free'; game: GameId };
+  | { kind: 'free'; game: GameId }
+  | { kind: 'mode'; mode: PlayMode; n?: number; cat?: Category };
+
+/** Oyun rejimləri: öyrənmə (təzyiqsiz, ipucu), sürətli viktorina, çağırış (daha çətin, vaxtlı), sağ qalma (ilk səhvə qədər) */
+export type PlayMode = 'learn' | 'quick' | 'challenge' | 'survival';
 
 export interface Toast {
   id: number;
@@ -57,7 +63,7 @@ interface Ctx {
   replace: (r: Route) => void;
   setData: (fn: (d: AppData) => AppData) => void;
   updateProfile: (fn: (p: Profile) => Profile) => void;
-  answer: (q: Question, ok: boolean, sec: number) => void;
+  answer: (q: Question, ok: boolean, sec: number, meta?: AnswerMeta) => void;
   playTime: (sec: number) => void;
   award: (key: string, r: Reward, toast?: { emoji: string; title: string }) => boolean;
   stage: (id: string, stars: number) => number;
@@ -133,7 +139,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [commit, pushToast],
   );
 
-  const answer = useCallback((q: Question, ok: boolean, sec: number) => updateProfile((p) => recAnswer(p, q, ok, sec)), [updateProfile]);
+  const answer = useCallback((q: Question, ok: boolean, sec: number, meta?: AnswerMeta) => updateProfile((p) => applyAdaptive(recAnswer(p, q, ok, sec), q, ok, sec, meta)), [updateProfile]);
   const playTime = useCallback((sec: number) => updateProfile((p) => recordPlayTime(p, sec)), [updateProfile]);
 
   const award = useCallback(

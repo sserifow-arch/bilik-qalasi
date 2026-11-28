@@ -26,6 +26,10 @@ export function newProfile(name: string, age: number, lang: Lang, avatar: string
     owned: [],
     equipped: [],
     awarded: {},
+    skill: {},
+    log: [],
+    records: { survival: 0 },
+    review: [],
   };
 }
 

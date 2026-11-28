@@ -28,9 +28,12 @@ export function normalizeProfile(raw: any): Profile {
   p.stats.byCat = { ...(raw?.stats?.byCat ?? {}) };
   p.stats.days = { ...(raw?.stats?.days ?? {}) };
   p.daily = { ...emptyDaily(), ...(raw?.daily ?? {}) };
-  for (const k of ['achievements', 'badges', 'owned', 'equipped'] as const) p[k] = Array.isArray(raw?.[k]) ? raw[k] : [];
-  for (const k of ['stages', 'seen', 'awarded'] as const) p[k] = raw?.[k] && typeof raw[k] === 'object' ? raw[k] : {};
+  for (const k of ['achievements', 'badges', 'owned', 'equipped', 'review'] as const) p[k] = Array.isArray(raw?.[k]) ? raw[k] : [];
+  for (const k of ['stages', 'seen', 'awarded', 'skill'] as const) p[k] = raw?.[k] && typeof raw[k] === 'object' ? raw[k] : {};
   for (const k of ['xp', 'stars', 'coins'] as const) p[k] = typeof raw?.[k] === 'number' && isFinite(raw[k]) ? raw[k] : base[k];
+  p.log = Array.isArray(raw?.log) ? raw.log.filter((x: any) => x && typeof x.at === 'number').slice(-100) : [];
+  p.records = { survival: Number(raw?.records?.survival) || 0 };
+  p.age = Math.min(15, Math.max(4, Math.round(p.age)));
   if (typeof raw?.id === 'string') p.id = raw.id;
   return p;
 }

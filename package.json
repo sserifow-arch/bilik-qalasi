@@ -5,7 +5,7 @@
   "type": "module",
   "description": "BRAINY KIDS — uşaqlar üçün öyrədici oyun platforması (AZ/RU/EN)",
   "scripts": {
-    "questions": "node scripts/build-questions.mjs",
+    "questions": "node scripts/questions.mjs build",
     "dev": "npm run questions && vite",
     "build": "npm run questions && vite build",
     "test": "npm run questions && vitest run",

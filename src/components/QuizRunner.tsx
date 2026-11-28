@@ -26,6 +26,7 @@ export function QuizRunner({
   timer = 0,
   tfShare = 0,
   seed,
+  style = 'normal',
   onDone,
 }: {
   title: string;
@@ -34,6 +35,8 @@ export function QuizRunner({
   /** «doğru/yanlış» formatında verilən sualların payı */
   tfShare?: number;
   seed?: number;
+  /** learn: ipucu və ikinci cəhd, vaxt yoxdur; survival: ilk səhvdə bitir */
+  style?: 'normal' | 'learn' | 'survival';
   onDone: (r: QuizResult) => void;
 }) {
   const { t, L, lang, answer } = useStore();
@@ -56,6 +59,12 @@ export function QuizRunner({
   const [timedOut, setTimedOut] = useState(false);
   const [okCount, setOk] = useState(0);
   const [left, setLeft] = useState(timer);
+  // öyrənmə rejimi: ipucu ilə gizlədilən və ya səhv seçilmiş variantlar
+  const [hidden, setHidden] = useState<number[]>([]);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [retry, setRetry] = useState(false);
+  const firstTryOk = useRef(true);
+  const learn = style === 'learn';
   const qStart = useRef(Date.now());
   const total = useRef(0);
   const praise = useMemo(() => pick(Math.random, t('praise').split('|')), [i, t]);
@@ -93,26 +102,49 @@ export function QuizRunner({
   }, [timedOut]);
 
   const choose = (k: number) => {
-    if (answered) return;
+    if (answered || hidden.includes(k)) return;
     const sec = (Date.now() - qStart.current) / 1000;
-    total.current += sec;
-    setPicked(k);
     const ok = k === correctIdx;
+    // Öyrənmə rejimi: ilk səhv qeydə alınır, amma uşaq yenidən cəhd edə bilir
+    if (learn && !ok && !retry && !it.tf) {
+      total.current += sec;
+      answer(q, false, sec, { hint: hintUsed });
+      firstTryOk.current = false;
+      sfx.bad();
+      setHidden((h) => [...h, k]);
+      setRetry(true);
+      return;
+    }
+    if (!retry) total.current += sec;
+    setPicked(k);
     if (ok) {
       sfx.ok();
-      setOk((x) => x + 1);
+      if (firstTryOk.current) setOk((x) => x + 1);
     } else sfx.bad();
-    answer(q, ok, sec);
+    if (firstTryOk.current) answer(q, ok, sec, { hint: hintUsed });
   };
 
+  const takeHint = () => {
+    if (answered || hintUsed) return;
+    setHintUsed(true);
+    // bir səhv variantı gizlədir (ən azı iki variant qalır)
+    const wrong = options.map((_, k) => k).filter((k) => k !== correctIdx && !hidden.includes(k));
+    if (wrong.length > 1) setHidden((h) => [...h, wrong[Math.floor(Math.random() * wrong.length)]]);
+  };
+
+  const stopped = style === 'survival' && answered && !isOk;
   const next = () => {
-    if (i + 1 >= items.length) {
-      onDone({ ok: okCount, n: items.length, sec: Math.round(total.current) });
+    if (i + 1 >= items.length || stopped) {
+      onDone({ ok: okCount, n: style === 'survival' ? okCount + (stopped ? 1 : 0) : items.length, sec: Math.round(total.current) });
       return;
     }
     setI(i + 1);
     setPicked(null);
     setTimedOut(false);
+    setHidden([]);
+    setHintUsed(false);
+    setRetry(false);
+    firstTryOk.current = true;
   };
 
   // Düz cavabdan sonra avtomatik keçid
@@ -133,11 +165,11 @@ export function QuizRunner({
         title={title}
         right={
           <span className="rounded-full bg-white px-3 py-1.5 text-sm font-black text-violet-700 shadow-sm">
-            {i + 1}/{items.length}
+            {style === 'survival' ? `🔥 ${okCount}` : `${i + 1}/${items.length}`}
           </span>
         }
       />
-      <div className="mb-3 flex gap-1.5">
+      <div className={`mb-3 flex gap-1.5 ${style === 'survival' ? 'hidden' : ''}`}>
         {items.map((_, k) => (
           <span key={k} className={`h-2 flex-1 rounded-full ${k < i ? 'bg-violet-400' : k === i ? 'bg-amber-400' : 'bg-violet-100'}`} />
         ))}
@@ -157,15 +189,28 @@ export function QuizRunner({
             🔊 {t('readAloud')}
           </button>
         )}
+        {learn && !answered && (
+          <div className="mt-3">
+            {!hintUsed ? (
+              <button onClick={takeHint} className="rounded-full bg-amber-50 px-4 py-1.5 text-sm font-extrabold text-amber-700">
+                💡 {t('hintBtn')}
+              </button>
+            ) : (
+              <p className="text-[15px] font-bold text-amber-700">💡 {q.hint ? L(q.hint) : t('hintRemoved')}</p>
+            )}
+          </div>
+        )}
+        {retry && !answered && <p className="mt-2 font-extrabold text-rose-500">{t('learnRetry')}</p>}
       </Card>
 
       <div className={`mt-4 grid gap-3 ${allPics || it.tf ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {options.map((o, k) => {
-          const state = !answered ? '' : k === correctIdx ? 'ok' : k === picked ? 'bad' : 'dim';
+          const gone = hidden.includes(k);
+          const state = !answered ? (gone ? 'dim' : '') : k === correctIdx ? 'ok' : k === picked ? 'bad' : 'dim';
           return (
             <button
               key={k}
-              disabled={answered}
+              disabled={answered || gone}
               onClick={() => choose(k)}
               className={`min-h-[64px] rounded-3xl px-4 py-3.5 text-center font-extrabold shadow-[0_5px_0_#ddd6fe] transition active:translate-y-1 ${allPics ? 'text-5xl' : 'text-lg'} ${
                 state === 'ok' ? 'bk-bounce bg-emerald-500 text-white shadow-[0_5px_0_#0f8a5f]' : state === 'bad' ? 'bk-shake bg-rose-500 text-white shadow-[0_5px_0_#b4234a]' : state === 'dim' ? 'bg-white opacity-50' : 'bg-white text-slate-800'
@@ -189,12 +234,13 @@ export function QuizRunner({
                 </div>
               )}
               <div className="mt-1 text-[15px] font-semibold text-slate-500">{L(q.e)}</div>
-              {!isOk && <div className="mt-1 text-sm font-bold text-violet-500">{t('tryAgainHint')}</div>}
+              {!isOk && !stopped && <div className="mt-1 text-sm font-bold text-violet-500">{t('tryAgainHint')}</div>}
+              {stopped && <div className="mt-1 font-black text-violet-700">{t('survivalEnd', { n: okCount })}</div>}
             </div>
           </div>
           {!isOk && (
             <Btn className="mt-3 w-full" onClick={next}>
-              {t('next')} →
+              {stopped ? t('finish') : t('next') + ' →'}
             </Btn>
           )}
         </Card>

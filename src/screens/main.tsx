@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useProfile, useStore } from '../lib/store';
-import { AGE_GROUPS, AGE_RANGE, CATEGORIES, LANGS, ageGroupOf, type Lang } from '../lib/types';
+import { AGE_GROUPS, CATEGORIES, LANGS, MAX_AGE, MIN_AGE, ageGroupOf, type Lang } from '../lib/types';
 import { levelOf, newProfile, dailyComplete, DAILY_TARGET, minutesToday } from '../lib/progress';
 import { msToWeekEnd, weekKey } from '../lib/util';
 import { AVATARS } from '../data/cosmetics';
 import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES } from '../data/worlds';
-import { BANK } from '../engine/bank';
+import { LIVE as BANK } from '../engine/select';
 import { Avatar, Brainy, Btn, Card, Pill, Progress, Screen, Section, Stars, TopBar } from '../components/ui';
 import { Logo, Mascot } from '../components/Mascot';
 import { gameTitleKey } from './play';
@@ -15,7 +15,7 @@ import { sfx } from '../lib/sound';
 const FLAG: Record<Lang, string> = { az: '🇦🇿', ru: '🇷🇺', en: '🇬🇧' };
 const LANG_NAME: Record<Lang, string> = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };
 const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤' };
-const CAT_TINT: Record<string, string> = { general: 'from-sky-100 to-cyan-100', azerbaijan: 'from-cyan-100 to-emerald-100', math: 'from-violet-100 to-indigo-100', logic: 'from-rose-100 to-orange-100', colors: 'from-pink-100 to-amber-100', time: 'from-amber-100 to-yellow-100', language: 'from-teal-100 to-lime-100' };
+export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', math: '!bg-violet-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
 
 /* ---------------- Açılış / qarşılama ---------------- */
 export function Welcome() {
@@ -99,8 +99,8 @@ export function Register() {
         </section>
         <section>
           <label className="mb-2 block text-lg font-black">{t('yourAge')}</label>
-          <div className="grid grid-cols-7 gap-1.5">
-            {Array.from({ length: 13 }, (_, i) => i + 3).map((a) => (
+          <div className="grid grid-cols-6 gap-1.5">
+            {Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => i + MIN_AGE).map((a) => (
               <button key={a} onClick={() => (sfx.tap(), setAge(a))} className={`rounded-xl py-2.5 text-lg font-black ${age === a ? 'bg-violet-500 text-white' : 'bg-violet-50 text-violet-800'}`}>
                 {a}
               </button>
@@ -221,35 +221,45 @@ export function Home() {
 
       {/* Günün tapşırığı */}
       <Card onClick={() => go({ name: 'daily' })} className="mt-4 overflow-hidden !p-0">
-        <div className="flex items-center gap-4 bg-gradient-to-r from-amber-300 via-orange-300 to-pink-300 p-4">
+        <div className="flex items-center gap-4 bg-amber-100 p-4">
           <span className="text-5xl">📅</span>
           <div className="flex-1">
             <div className="text-lg font-black text-amber-950">{t('dailyTask')}</div>
-            <Progress value={dailyParts} className="mt-2 !bg-white/50" color="bg-white" />
+            <Progress value={dailyParts} className="mt-2 !bg-white" color="bg-amber-400" />
           </div>
           <span className="text-2xl font-black text-amber-950">{d.claimed ? '✅' : `${Math.round(dailyParts * 100)}%`}</span>
         </div>
       </Card>
 
       {/* Öyrənməyə davam et — macəra xəritəsi */}
-      <Card onClick={() => go({ name: 'world', id: nw.id })} className={`mt-3 flex items-center gap-4 bg-gradient-to-br ${nw.grad}`}>
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white/70 text-4xl">{nw.emoji}</span>
+      <Card onClick={() => go({ name: 'world', id: nw.id })} className="mt-3 flex items-center gap-4">
+        <span className={`grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br text-4xl ${nw.grad}`}>{nw.emoji}</span>
         <div className="flex-1">
-          <div className="text-xs font-black uppercase tracking-wide text-slate-700">{t('continueLearning')}</div>
+          <div className="text-xs font-black uppercase tracking-wide text-slate-500">{t('continueLearning')}</div>
           <div className="text-lg font-black text-slate-900">{L(nw.name)}</div>
         </div>
         <span className="text-3xl">▶️</span>
       </Card>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile emoji="🗺️" title={t('adventure')} tint="from-violet-200 to-sky-200" onClick={() => go({ name: 'map' })} />
-        <Tile emoji="📚" title={t('categories')} tint="from-sky-200 to-teal-200" onClick={() => go({ name: 'categories' })} />
-        <Tile emoji="🧠" title={t('logicGames')} tint="from-rose-200 to-orange-200" onClick={() => go({ name: 'games', kind: 'logic' })} />
-        <Tile emoji="🧩" title={t('puzzleWorld')} tint="from-teal-200 to-lime-200" onClick={() => go({ name: 'games', kind: 'puzzle' })} />
+        <Tile emoji="🗺️" title={t('adventure')} tint="!bg-violet-100" onClick={() => go({ name: 'map' })} />
+        <Tile emoji="📚" title={t('categories')} tint="!bg-sky-100" onClick={() => go({ name: 'categories' })} />
+        <Tile emoji="🧠" title={t('logicGames')} tint="!bg-rose-100" onClick={() => go({ name: 'games', kind: 'logic' })} />
+        <Tile emoji="🧩" title={t('puzzleWorld')} tint="!bg-teal-100" onClick={() => go({ name: 'games', kind: 'puzzle' })} />
       </div>
 
+      {/* Oyun rejimləri */}
+      <Card onClick={() => go({ name: 'modes' })} className="mt-3 flex items-center gap-4">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-3xl">🎯</span>
+        <div className="flex-1">
+          <div className="text-lg font-black text-slate-800">{t('modes')}</div>
+          <div className="text-sm font-bold text-slate-500">{t('modesSub')}</div>
+        </div>
+        <span className="text-2xl text-slate-400">›</span>
+      </Card>
+
       {/* Həftənin viktorinası */}
-      <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4 !bg-gradient-to-r !from-violet-500 !to-fuchsia-500 text-white">
+      <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4 !bg-violet-600 text-white">
         <span className="text-5xl">🏆</span>
         <div className="flex-1">
           <div className="text-lg font-black">{t('weeklyQuiz')}</div>
@@ -258,8 +268,8 @@ export function Home() {
       </Card>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile emoji="🏅" title={t('achievements')} tint="from-amber-100 to-yellow-100" small={`${p.achievements.length}`} onClick={() => go({ name: 'achievements' })} />
-        <Tile emoji="🥇" title={t('winners')} tint="from-fuchsia-100 to-violet-100" small={`${t('demo')} + ${AGE_RANGE[g].join('–')}`} onClick={() => go({ name: 'leaderboard' })} />
+        <Tile emoji="🏅" title={t('achievements')} tint="!bg-amber-50" small={`${p.achievements.length}`} onClick={() => go({ name: 'achievements' })} />
+        <Tile emoji="🥇" title={t('winners')} tint="!bg-fuchsia-50" small={t('winnersSub')} onClick={() => go({ name: 'leaderboard' })} />
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-3">
@@ -273,7 +283,7 @@ export function Home() {
 
 function Tile({ emoji, title, tint, onClick, small }: { emoji: string; title: string; tint: string; onClick: () => void; small?: string }) {
   return (
-    <Card onClick={onClick} className={`flex min-h-[118px] flex-col justify-between bg-gradient-to-br ${tint}`}>
+    <Card onClick={onClick} className={`flex min-h-[110px] flex-col justify-between ${tint}`}>
       <span className="text-4xl">{emoji}</span>
       <span>
         <span className="block font-black leading-tight text-slate-800">{title}</span>
@@ -304,7 +314,7 @@ export function Categories() {
           const st = p.stats.byCat[c];
           const count = BANK.filter((q) => q.cat === c && q.ages.includes(g)).length;
           return (
-            <Card key={c} onClick={() => go({ name: 'quiz', session: { kind: 'category', cat: c } })} className={`flex min-h-[140px] flex-col justify-between bg-gradient-to-br ${CAT_TINT[c]}`}>
+            <Card key={c} onClick={() => go({ name: 'quiz', session: { kind: 'category', cat: c } })} className={`flex min-h-[130px] flex-col justify-between ${CAT_TINT[c]}`}>
               <span className="text-4xl">{CAT_EMOJI[c]}</span>
               <span>
                 <span className="block font-black leading-tight text-slate-800">{t(('cat_' + c) as StrKey)}</span>

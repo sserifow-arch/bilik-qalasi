@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState, type ComponentType } from 'react';
 import { useProfile, useStore, type Session } from '../lib/store';
 import type { Category, Profile, Question } from '../lib/types';
-import { ageGroupOf, groupIndex } from '../lib/types';
-import { pickQuestions, BASE_DIFF } from '../engine/select';
+import { CATEGORIES, DIFF_BAND, ageGroupOf, groupIndex } from '../lib/types';
+import { pickQuestions } from '../engine/select';
+import { targetDiff } from '../engine/adaptive';
 import { genMath, genPattern, genSequence } from '../engine/generators';
 import { clamp, dateKey, hashStr, mulberry32, weekKey } from '../lib/util';
 import { WORLD, stagesOf, starsFromScore, GAME_EMOJI, type GameId } from '../data/worlds';
@@ -28,12 +29,14 @@ export const gameTitleKey = (g: GameId) => ('g_' + (g === 'flags' ? 'flags' : g)
 
 /** Sessiya üçün çətinlik (1..5) */
 function sessionDiff(s: Session, p: Profile): number {
-  const base = BASE_DIFF[ageGroupOf(p.age)];
+  const [lo, hi] = DIFF_BAND[ageGroupOf(p.age)];
   if (s.kind === 'stage') {
-    const def = stagesOf(WORLD[s.worldId])[s.idx];
-    return clamp(base + def.dOffset, 1, 5);
+    const w = WORLD[s.worldId];
+    const def = stagesOf(w)[s.idx];
+    return clamp(targetDiff(p, w.cats) + def.dOffset, lo, hi);
   }
-  return base;
+  if (s.kind === 'mode' && s.mode === 'challenge') return clamp(targetDiff(p, s.cat ? [s.cat] : CATEGORIES) + 1, lo, hi);
+  return targetDiff(p, s.kind === 'category' ? [s.cat] : s.kind === 'mode' && s.cat ? [s.cat] : CATEGORIES);
 }
 export const gameLevel = (s: Session, p: Profile) => clamp(sessionDiff(s, p) + groupIndex(ageGroupOf(p.age)) - 1, 1, 5);
 
@@ -68,6 +71,16 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
     const n = def.kind === 'game' ? 6 : def.n;
     return { qs: pickQuestions({ profile: p, cats: w.cats, n, d, rng, filter: w.filter }), timer: def.kind === 'boss' ? [0, 30, 25, 20][groupIndex(g)] : 0, tf: def.kind === 'boss' ? 0.3 : 0, seed };
   }
+  if (s.kind === 'mode') {
+    const cats: Category[] = s.cat ? [s.cat] : CATEGORIES;
+    const timerByAge = [30, 25, 20, 20][groupIndex(g)];
+    if (s.mode === 'learn') return { qs: pickQuestions({ profile: p, cats, n: 8, rng, reviewShare: 0.4 }), timer: 0, tf: 0, seed };
+    if (s.mode === 'quick') return { qs: pickQuestions({ profile: p, cats, n: s.n ?? 10, rng }), timer: 0, tf: 0, seed };
+    if (s.mode === 'challenge') return { qs: pickQuestions({ profile: p, cats, n: 10, d, rng, reviewShare: 0 }), timer: timerByAge, tf: 0, seed };
+    // sağ qalma: asandan çətinə doğru, ilk səhvə qədər
+    const qs = pickQuestions({ profile: p, cats, n: 40, rng, reviewShare: 0 }).sort((a, b) => a.d - b.d);
+    return { qs, timer: timerByAge, tf: 0, seed };
+  }
   return { qs: pickQuestions({ profile: p, cats: ['general'], n: 6, rng }), timer: 0, tf: 0, seed };
 }
 
@@ -76,17 +89,27 @@ export function sessionTitle(s: Session, t: (k: StrKey, p?: Record<string, strin
   if (s.kind === 'daily') return t('dailyTask');
   if (s.kind === 'weekly') return t('weeklyQuiz');
   if (s.kind === 'free') return t(gameTitleKey(s.game));
+  if (s.kind === 'mode') return t(('mode_' + s.mode) as StrKey) + (s.cat ? ' · ' + t(('cat_' + s.cat) as StrKey) : s.n ? ' · ' + t('nQuestions', { n: s.n }) : '');
   const def = stagesOf(WORLD[s.worldId])[s.idx];
   return `${L(WORLD[s.worldId].name)} · ${def.kind === 'boss' ? t('boss') : t('stage', { n: s.idx + 1 })}`;
 }
 
 /** Nəticəni qeyd edir (mükafatlar idempotentdir) və nəticə ekranını açır */
 function useFinish() {
-  const { replace, stage, award, updateProfile, setData, t } = useStore();
+  const { replace, stage, award, updateProfile, setData, t, pushToast } = useStore();
   const p = useProfile();
   return (s: Session, ok: number, n: number, score: number, sec: number) => {
-    updateProfile((x) => ({ ...x, stats: { ...x.stats, games: x.stats.games + 1 } }));
+    const ref = s.kind === 'category' ? s.cat : s.kind === 'stage' ? s.worldId : s.kind === 'free' ? s.game : s.kind === 'daily' ? s.part : s.kind === 'mode' ? s.mode : 'weekly';
+    updateProfile((x) => ({
+      ...x,
+      stats: { ...x.stats, games: x.stats.games + 1 },
+      log: [...x.log, { at: Date.now(), kind: s.kind, ref, ok, n, sec: Math.round(sec) }].slice(-100),
+      records: s.kind === 'mode' && s.mode === 'survival' ? { ...x.records, survival: Math.max(x.records.survival, ok) } : x.records,
+    }));
     const today = dateKey();
+    // çağırış: gündə bir dəfə, nəticə 70%-dən yuxarıdırsa bonus
+    if (s.kind === 'mode' && s.mode === 'challenge' && score >= 0.7) award(`challenge:${today}`, { coins: 15, xp: 30 }, { emoji: '⚡', title: t('mode_challenge') });
+    if (s.kind === 'mode' && s.mode === 'survival' && ok > p.records.survival && ok >= 3) pushToast({ emoji: '🔥', title: t('newRecord'), sub: String(ok) });
     if (s.kind === 'stage') stage(stagesOf(WORLD[s.worldId])[s.idx].id, starsFromScore(score));
     if (s.kind === 'free') award(`puzzle:${s.game}:${today}`, { coins: 5, xp: 10 });
     if (s.kind === 'daily') {
@@ -120,6 +143,7 @@ export function QuizHost({ session }: { session: Session }) {
       timer={built.timer}
       tfShare={built.tf}
       seed={isWeekly ? built.seed : undefined}
+      style={session.kind === 'mode' && session.mode === 'learn' ? 'learn' : session.kind === 'mode' && session.mode === 'survival' ? 'survival' : 'normal'}
       onDone={(r: QuizResult) => finish(session, r.ok, r.n, r.n ? r.ok / r.n : 0, r.sec)}
     />
   );

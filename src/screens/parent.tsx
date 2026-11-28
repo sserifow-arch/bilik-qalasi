@@ -8,6 +8,9 @@ import { WORLDS, stagesOf } from '../data/worlds';
 import { Avatar, Btn, Card, Pill, Progress, Screen, Section, TopBar } from '../components/ui';
 import { Logo } from '../components/Mascot';
 import type { StrKey } from '../i18n/strings';
+import { insights, period, type Period } from '../lib/insights';
+import { skillLevel } from '../engine/adaptive';
+import { WORLD } from '../data/worlds';
 import { FLAG, LANG_NAME } from './main';
 import { sfx } from '../lib/sound';
 
@@ -88,7 +91,7 @@ function fmtTime(sec: number) {
 }
 
 function ParentPanel() {
-  const { t, data, setData } = useStore();
+  const { t, data, setData, L, go, replace } = useStore();
   const [pid, setPid] = useState<string | undefined>(data.activeId ?? data.profiles[0]?.id);
   const p = data.profiles.find((x) => x.id === pid);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -144,13 +147,82 @@ function ParentPanel() {
             <Stat label={t('stagesDone')} value={`${stagesDone}/${totalStages}`} />
             <Stat label={t('level', { n: '' }).trim()} value={`${levelOf(p.xp).level} · XP ${p.xp}`} />
           </div>
+          <Section title={t('periodTitle')}>
+            <Card className="space-y-2">
+              <PeriodRow label={t('today')} r={period(p, 1)} />
+              <PeriodRow label={t('last7')} r={period(p, 7)} />
+            </Card>
+          </Section>
+          <Section title={t('insights')}>
+            <Card className="space-y-3">
+              {insights(p).map((x, i) => {
+                const params = Object.fromEntries(Object.entries(x.params ?? {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('cat_') ? t(v as StrKey) : v]));
+                return (
+                  <div key={i} className="flex items-start gap-3">
+                    <span className="text-xl">{x.emoji}</span>
+                    <div className="flex-1">
+                      <p className="font-bold leading-snug text-slate-700">{t(x.key, params)}</p>
+                      {x.cat && (x.key === 'insWeak' || x.key === 'insUntried' || x.key === 'insChallenge') && (
+                        <button
+                          onClick={() => {
+                            if (data.activeId !== p.id) setData((d) => ({ ...d, activeId: p.id }));
+                            replace({ name: 'home' });
+                            go({ name: 'quiz', session: { kind: 'mode', mode: x.key === 'insChallenge' ? 'challenge' : 'learn', cat: x.cat } });
+                          }}
+                          className="mt-1 rounded-full bg-violet-50 px-3 py-1 text-sm font-black text-violet-700"
+                        >
+                          {x.key === 'insChallenge' ? '⚡ ' + t('mode_challenge') : '💡 ' + t('mode_learn')} →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </Card>
+          </Section>
+          <Section title={t('skillTitle')}>
+            <Card className="space-y-2">
+              {CATEGORIES.filter((c) => (p.stats.byCat[c]?.n ?? 0) >= 3).map((c) => {
+                const lv = skillLevel(p, c);
+                return (
+                  <div key={c} className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-700">{t(('cat_' + c) as StrKey)}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-black ${['bg-amber-50 text-amber-700', 'bg-sky-50 text-sky-700', 'bg-emerald-50 text-emerald-700'][lv]}`}>{t((['lvBegin', 'lvGrow', 'lvSure'] as StrKey[])[lv])}</span>
+                  </div>
+                );
+              })}
+              {!CATEGORIES.some((c) => (p.stats.byCat[c]?.n ?? 0) >= 3) && <p className="font-bold text-slate-400">{t('noDataYet')}</p>}
+            </Card>
+          </Section>
+          <Section title={t('recent')}>
+            <Card className="space-y-2">
+              {p.log.length ? (
+                [...p.log]
+                  .reverse()
+                  .slice(0, 8)
+                  .map((a, i) => (
+                    <div key={i} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0 flex-1 truncate font-bold text-slate-700">{activityName(a.kind, a.ref, t, L)}</span>
+                      {a.kind !== 'free' && (
+                        <span className="font-black text-slate-600">
+                          <span className="text-emerald-600">✔ {a.ok}</span> · <span className="text-rose-500">✖ {Math.max(0, a.n - a.ok)}</span>
+                        </span>
+                      )}
+                      <span className="w-20 text-right text-xs font-bold text-slate-400">{fmtWhen(a.at)}</span>
+                    </div>
+                  ))
+              ) : (
+                <p className="font-bold text-slate-400">{t('noDataYet')}</p>
+              )}
+            </Card>
+          </Section>
           <Section title={t('weekChart')}>
             <Card>
               <div className="flex h-36 items-end gap-2">
                 {mins.map((m, i) => (
                   <div key={i} className="flex flex-1 flex-col items-center gap-1">
                     <span className="text-xs font-black text-violet-600">{m}</span>
-                    <div className="w-full rounded-t-lg bg-gradient-to-t from-violet-500 to-sky-400" style={{ height: `${(m / maxM) * 100}px`, minHeight: 3 }} />
+                    <div className="w-full rounded-t-lg bg-violet-400" style={{ height: `${(m / maxM) * 100}px`, minHeight: 3 }} />
                     <span className="text-[10px] font-bold text-slate-400">{days[i].slice(8)}</span>
                   </div>
                 ))}
@@ -397,4 +469,32 @@ export function Help() {
       </Card>
     </Screen>
   );
+}
+
+function PeriodRow({ label, r }: { label: string; r: Period }) {
+  const { t } = useStore();
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="font-black text-slate-700">{label}</span>
+      <span className="text-sm font-bold text-slate-600">
+        <span className="text-emerald-600">✔ {r.ok}</span> · <span className="text-rose-500">✖ {r.bad}</span> · ⏱ {Math.round(r.sec / 60)} {t('minShort')}
+      </span>
+    </div>
+  );
+}
+
+function fmtWhen(at: number): string {
+  const d = new Date(at);
+  const pad = (x: number) => String(x).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function activityName(kind: string, ref: string, t: (k: StrKey, p?: Record<string, string | number>) => string, L: (o: any) => string): string {
+  if (kind === 'category') return '📚 ' + t(('cat_' + ref) as StrKey);
+  if (kind === 'stage') return '🗺️ ' + (WORLD[ref] ? L(WORLD[ref].name) : ref);
+  if (kind === 'daily') return '📅 ' + t('dailyTask');
+  if (kind === 'weekly') return '🏆 ' + t('weeklyQuiz');
+  if (kind === 'mode') return '🎯 ' + t(('mode_' + ref) as StrKey);
+  if (kind === 'free') return '🧩 ' + t(('g_' + ref) as StrKey);
+  return ref;
 }

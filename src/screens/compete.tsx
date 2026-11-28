@@ -2,32 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { useProfile, useStore } from '../lib/store';
 import { AGE_GROUPS, AGE_RANGE, ageGroupOf, type AgeGroup, type WeeklyEntry } from '../lib/types';
 import { ACHIEVEMENTS } from '../lib/progress';
-import { addDays, hashStr, msToWeekEnd, mulberry32, pick, ri, weekKey, weekLabel } from '../lib/util';
+import { addDays, msToWeekEnd, weekKey, weekLabel } from '../lib/util';
 import { Avatar, Brainy, Btn, Card, Screen, TopBar } from '../components/ui';
 import type { StrKey } from '../i18n/strings';
 
-const DEMO_NAMES = ['Ulduz', 'Kosmos', 'Şimşək', 'Bulud', 'Dəniz', 'Günəş', 'Nar', 'Lalə'];
-const DEMO_AV = ['🦉', '🐬', '🐢', '🦜', '🐿️', '🦔'];
-
-export interface Row extends WeeklyEntry {
-  demo?: boolean;
-}
-
-/** Demo iştirakçılar (açıq şəkildə «demo» kimi göstərilir) — həftə və yaş qrupuna görə sabit */
-export function demoRows(wk: string, g: AgeGroup): Row[] {
-  const r = mulberry32(hashStr('demo:' + wk + ':' + g));
-  return Array.from({ length: 5 }, (_, i) => {
-    const ok = ri(r, 4, 9);
-    const time = ri(r, 60, 240);
-    return { pid: `demo${i}`, name: `${pick(r, DEMO_NAMES)}-${ri(r, 1, 99)}`, avatar: pick(r, DEMO_AV), group: g, score: ok * 100 + Math.max(0, 300 - time), ok, n: 10, time, at: 0, demo: true };
-  });
-}
+export interface Row extends WeeklyEntry {}
 
 /** Sıralama: xal azalan, bərabərlikdə daha qısa vaxt */
 export const rank = (rows: Row[]) => [...rows].sort((a, b) => b.score - a.score || a.time - b.time);
 
 export function rowsFor(weekly: Record<string, WeeklyEntry[]>, wk: string, g: AgeGroup): Row[] {
-  return rank([...(weekly[wk] ?? []).filter((e) => e.group === g), ...demoRows(wk, g)]);
+  // Yalnız bu cihazdakı real profillərin nəticələri (uydurma iştirakçı yoxdur)
+  return rank((weekly[wk] ?? []).filter((e) => e.group === g));
 }
 
 const MEDAL = ['🥇', '🥈', '🥉'];
@@ -43,7 +29,6 @@ function Table({ rows, me }: { rows: Row[]; me: string }) {
           <Avatar emoji={r.avatar} size={38} />
           <span className="min-w-0 flex-1 truncate font-extrabold">
             {r.name}
-            {r.demo && <span className="ml-1.5 rounded-md bg-slate-200 px-1.5 py-0.5 text-[11px] font-black uppercase text-slate-500">{t('demo')}</span>}
           </span>
           <span className="text-right">
             <span className="block font-black text-violet-700">{r.score}</span>
@@ -64,7 +49,8 @@ export function useChampionCheck() {
     if (!profile) return;
     const last = addDays(weekKey(), -7);
     const rows = rowsFor(data.weekly, last, ageGroupOf(profile.age));
-    if (rows[0]?.pid === profile.id) award(`champ:${last}`, { coins: 100, stars: 5, badge: 'week_champ' }, { emoji: '🏆', title: t('champion') });
+    // çempionluq yalnız ən azı iki iştirakçı olduqda
+    if (rows.length >= 2 && rows[0]?.pid === profile.id) award(`champ:${last}`, { coins: 100, stars: 5, badge: 'week_champ' }, { emoji: '🏆', title: t('champion') });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
 }
@@ -81,7 +67,7 @@ export function Weekly() {
   return (
     <Screen>
       <TopBar title={t('weeklyQuiz')} />
-      <Card className="!bg-gradient-to-br !from-violet-500 !to-fuchsia-500 text-center text-white">
+      <Card className="!bg-violet-600 text-center text-white">
         <div className="text-6xl">🏆</div>
         <div className="mt-1 text-sm font-black opacity-90">{weekLabel(wk)}</div>
         <div className="text-sm font-bold opacity-90">{t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
@@ -108,7 +94,7 @@ export function Weekly() {
       <Card>
         <Table rows={rows} me={p.id} />
       </Card>
-      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('demoNote')}</p>
+      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('localNote')}</p>
     </Screen>
   );
 }
@@ -137,13 +123,13 @@ export function Leaderboard() {
           </button>
         ))}
       </div>
-      {rows[0] && (
-        <Card className="mb-3 flex items-center gap-3 !bg-gradient-to-r !from-amber-100 !to-yellow-100">
+      {rows.length >= 2 && (
+        <Card className="mb-3 flex items-center gap-3 !bg-amber-50">
           <span className="text-4xl">👑</span>
           <div>
             <div className="text-xs font-black uppercase text-amber-700">{t('champion')}</div>
             <div className="text-lg font-black">
-              {rows[0].avatar} {rows[0].name} {rows[0].demo ? `(${t('demo')})` : ''}
+              {rows[0].avatar} {rows[0].name}
             </div>
           </div>
         </Card>
@@ -152,7 +138,7 @@ export function Leaderboard() {
         <div className="mb-2 text-sm font-bold text-slate-400">{weekLabel(wk)}</div>
         <Table rows={rows} me={p.id} />
       </Card>
-      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('demoNote')}</p>
+      <p className="mt-3 px-2 text-center text-xs font-bold text-slate-500">{t('localNote')}</p>
     </Screen>
   );
 }
