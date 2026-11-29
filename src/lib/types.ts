@@ -14,8 +14,8 @@ export const ageGroupOf = (age: number): AgeGroup => (age <= 6 ? 'a' : age <= 9 
 export const DIFF_BAND: Record<AgeGroup, [number, number]> = { a: [1, 3], b: [1, 4], c: [2, 5], d: [2, 5] };
 export const groupIndex = (g: AgeGroup) => AGE_GROUPS.indexOf(g);
 
-export type Category = 'general' | 'azerbaijan' | 'world' | 'math' | 'colors' | 'time' | 'language' | 'logic';
-export const CATEGORIES: Category[] = ['general', 'azerbaijan', 'world', 'math', 'logic', 'colors', 'time', 'language'];
+export type Category = 'general' | 'azerbaijan' | 'world' | 'math' | 'colors' | 'time' | 'language' | 'logic' | 'it';
+export const CATEGORIES: Category[] = ['general', 'azerbaijan', 'world', 'math', 'logic', 'it', 'colors', 'time', 'language'];
 
 export type QuestionType = 'mc' | 'tf' | 'image' | 'calc' | 'sequence' | 'word';
 export type QuestionStatus = 'draft' | 'review' | 'approved';

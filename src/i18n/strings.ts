@@ -60,6 +60,7 @@ export const STR = S({
   cat_colors: { az: 'Rənglər və fiqurlar', ru: 'Цвета и фигуры', en: 'Colours & shapes' },
   cat_time: { az: 'Zaman və təqvim', ru: 'Время и календарь', en: 'Time & calendar' },
   cat_world: { az: 'Dünya səyahəti', ru: 'Путешествие по миру', en: 'World travel' },
+  cat_it: { az: 'İT və texnologiya', ru: 'ИТ и технологии', en: 'IT & technology' },
   cat_language: { az: 'Dil və sözlər', ru: 'Язык и слова', en: 'Words & language' },
   // viktorina
   question: { az: 'Sual', ru: 'Вопрос', en: 'Question' },

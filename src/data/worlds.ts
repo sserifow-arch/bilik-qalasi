@@ -25,7 +25,7 @@ export const WORLDS: World[] = [
   { id: 'space', name: t('Kosmos dünyası', 'Космический мир', 'Space World'), emoji: '🚀', grad: 'bg-indigo-100', cats: ['general'], filter: (q) => /^(spc|pln|sci|geo)/.test(q.id), games: ['tf', 'memory', 'find', 'maze'] },
   { id: 'azerbaijan', name: t('Azərbaycanı kəşf et', 'Открой Азербайджан', 'Discover Azerbaijan'), emoji: '🇦🇿', grad: 'bg-cyan-100', cats: ['azerbaijan'], games: ['flags', 'match', 'tf', 'slide'] },
   { id: 'castle', name: t('Sirli qala', 'Таинственный замок', 'Mystery Castle'), emoji: '🏰', grad: 'bg-violet-100', cats: ['time', 'language', 'logic'], games: ['slide', 'diff', 'memory', 'find'] },
-  { id: 'champ', name: t('Ağıllılar çempionatı', 'Чемпионат умников', 'Brainiac Championship'), emoji: '🏆', grad: 'bg-amber-100', cats: ['general', 'azerbaijan', 'math', 'logic', 'time', 'language', 'colors'], games: ['tf', 'riddle', 'maze', 'diff'] },
+  { id: 'champ', name: t('Ağıllılar çempionatı', 'Чемпионат умников', 'Brainiac Championship'), emoji: '🏆', grad: 'bg-amber-100', cats: ['general', 'azerbaijan', 'math', 'logic', 'time', 'language', 'colors', 'it'], games: ['tf', 'riddle', 'maze', 'diff'] },
 ];
 export const WORLD: Record<string, World> = Object.fromEntries(WORLDS.map((w) => [w.id, w]));
 

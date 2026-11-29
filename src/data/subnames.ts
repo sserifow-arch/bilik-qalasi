@@ -18,6 +18,9 @@ const SUB: Record<string, T3> = {
   word_problems: t('Məsələlər', 'Задачи', 'Word problems'), reasoning: t('Məntiq', 'Логика', 'Logic'), colours: t('Rənglər', 'Цвета', 'Colours'), shapes: t('Fiqurlar', 'Фигуры', 'Shapes'),
   calendar: t('Zaman və təqvim', 'Время и календарь', 'Time and calendar'), vocabulary: t('Sözlər', 'Слова', 'Vocabulary'), english: t('İngilis dili', 'Английский', 'English'),
   generated: t('Hesablama', 'Вычисления', 'Calculations'),
+  hardware: t('Kompüter qurğuları', 'Устройство компьютера', 'Computer hardware'), software: t('Proqramlar', 'Программы', 'Software'),
+  internet: t('İnternet və şəbəkələr', 'Интернет и сети', 'Internet and networks'), cybersecurity: t('Kibertəhlükəsizlik', 'Кибербезопасность', 'Cyber safety'),
+  algorithms: t('Alqoritmlər', 'Алгоритмы', 'Algorithms'), programming: t('Proqramlaşdırma', 'Программирование', 'Programming'), data: t('Məlumat və say sistemləri', 'Информация и системы счисления', 'Data and number systems'),
 };
 
 export const subName = (sub: string): T3 => TOPIC_BY_ID[sub]?.name ?? SUB[sub] ?? t(sub, sub, sub);

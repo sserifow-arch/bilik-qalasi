@@ -22,7 +22,7 @@ const DRAFTS = join(root, 'content/drafts');
 const OUT = join(root, 'src/data/questions');
 const IMG_DIR = join(root, 'public/img');
 
-export const CATS = ['general', 'azerbaijan', 'world', 'math', 'logic', 'colors', 'time', 'language'];
+export const CATS = ['general', 'azerbaijan', 'world', 'math', 'logic', 'colors', 'time', 'language', 'it'];
 const RANGE = { a: [4, 6], b: [7, 9], c: [10, 12], d: [13, 15] };
 /** Yaş qrupuna icazə verilən çətinlik aralığı (src/lib/types.ts ilə eyni) */
 const BAND = { a: [1, 3], b: [1, 4], c: [2, 5], d: [2, 5] };

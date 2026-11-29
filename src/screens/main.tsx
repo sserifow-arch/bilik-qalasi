@@ -18,8 +18,8 @@ import { sfx } from '../lib/sound';
 
 const FLAG: Record<Lang, string> = { az: '🇦🇿', ru: '🇷🇺', en: '🇬🇧' };
 const LANG_NAME: Record<Lang, string> = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };
-const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', world: '🧳', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤' };
-export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', world: '!bg-orange-50', math: '!bg-brand-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50' };
+const CAT_EMOJI: Record<string, string> = { general: '🌍', azerbaijan: '🇦🇿', world: '🧳', math: '🔢', logic: '🧠', colors: '🎨', time: '⏰', language: '🔤', it: '💻' };
+export const CAT_TINT: Record<string, string> = { general: '!bg-sky-50', azerbaijan: '!bg-emerald-50', world: '!bg-orange-50', math: '!bg-brand-50', logic: '!bg-rose-50', colors: '!bg-pink-50', time: '!bg-amber-50', language: '!bg-teal-50', it: '!bg-indigo-50' };
 
 /* ---------------- Açılış / qarşılama ---------------- */
 const INTRO: { emoji: string; key: StrKey; tint: string }[] = [

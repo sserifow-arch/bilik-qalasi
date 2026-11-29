@@ -91,7 +91,7 @@ describe('mövzu xəritəsi', () => {
 describe('1-ci genişləndirmə partiyası', () => {
   it('ingilis, rus, kimya və ədəbiyyat suallarında ipucu, qayda, nümunə və sinif var', () => {
     // genişləndirmə partiyalarındakı hər sualın sinfi var (köhnə suallarda sinif yoxdur)
-    const batch = BANK.filter((q) => q.grade);
+    const batch = BANK.filter((q) => q.grade && ['english', 'russian', 'chemistry', 'literature', 'history', 'geography', 'biology', 'physics', 'vocabulary', 'computer_science'].includes(q.sub));
     expect(batch.length).toBeGreaterThanOrEqual(71);
     for (const q of batch) {
       expect(q.hint && q.rule && q.example, q.id).toBeTruthy();

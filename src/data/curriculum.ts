@@ -122,11 +122,13 @@ export const SUBJECTS: Subject[] = [
     ],
   },
   {
-    id: 'informatics', emoji: '💻', name: t('İnformatika', 'Информатика', 'Computer science'), target: 1000, subs: ['computer_science', 'technology', 'artificial_intelligence'],
+    id: 'informatics', emoji: '💻', name: t('İnformatika', 'Информатика', 'Computer science'), target: 1000, subs: ['computer_science', 'technology', 'artificial_intelligence', 'hardware', 'software', 'internet', 'cybersecurity', 'algorithms', 'programming', 'data'],
     topics: [
-      { g: [1, 4], name: t('Kompüter və təhlükəsiz internet', 'Компьютер и безопасный интернет', 'Computers and online safety'), ids: ['cs04', 'tec06'], subs: ['technology', 'computer_science'] },
-      { g: [5, 8], name: t('Alqoritmlər, say sistemləri', 'Алгоритмы, системы счисления', 'Algorithms, number systems'), ids: ['cs01', 'cs02', 'cs03', 'cs05', 'inf02', 'inf05', 'tec04', 'tec05', 'tec08'] },
-      { g: [9, 11], name: t('Proqramlaşdırma, süni intellekt', 'Программирование, искусственный интеллект', 'Programming, artificial intelligence'), ids: ['inf04', 'tec07'], subs: ['artificial_intelligence'], allGrades: true },
+      { g: [1, 4], name: t('Kompüter və təhlükəsiz internet', 'Компьютер и безопасный интернет', 'Computers and online safety'), ids: ['cs04', 'tec06'], subs: ['technology', 'computer_science', 'hardware', 'software', 'internet', 'cybersecurity', 'algorithms'] },
+      { g: [5, 8], name: t('Alqoritmlər, say sistemləri', 'Алгоритмы, системы счисления', 'Algorithms, number systems'), ids: ['cs01', 'cs02', 'cs03', 'cs05', 'inf02', 'inf05', 'tec04', 'tec05', 'tec08'], subs: ['algorithms', 'data', 'programming'] },
+      { g: [9, 11], name: t('Proqramlaşdırma, süni intellekt', 'Программирование, искусственный интеллект', 'Programming, artificial intelligence'), ids: ['inf04', 'tec07'], subs: ['artificial_intelligence', 'programming', 'data', 'algorithms'] },
+      { g: [5, 9], name: t('Kompüterin quruluşu və proqramlar', 'Устройство компьютера и программы', 'Computer hardware and software'), subs: ['hardware', 'software'] },
+      { g: [5, 9], name: t('İnternet, şəbəkələr və kibertəhlükəsizlik', 'Интернет, сети и кибербезопасность', 'Internet, networks and cyber safety'), subs: ['internet', 'cybersecurity'] },
     ],
   },
   {

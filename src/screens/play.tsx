@@ -64,14 +64,14 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
   }
   if (s.kind === 'category') return { qs: pickQuestions({ profile: p, cats: [s.cat], n: nByAge, rng }), timer: 0, tf: 0, seed };
   if (s.kind === 'daily') {
-    const cats: Category[] = s.part === 'logic' ? ['logic'] : s.part === 'math' ? ['math'] : ['general', 'azerbaijan', 'colors', 'time', 'language'];
+    const cats: Category[] = s.part === 'logic' ? ['logic'] : s.part === 'math' ? ['math'] : ['general', 'azerbaijan', 'colors', 'time', 'language', 'it'];
     return { qs: pickQuestions({ profile: p, cats, n: 5, rng }), timer: 0, tf: 0, seed };
   }
   if (s.kind === 'weekly') {
     // Eyni yaş qrupundakı hər kəs eyni sualları alır (ədalətli yarış)
     const ws = hashStr(weekKey() + ':' + g);
     const wr = mulberry32(ws);
-    const qs = pickQuestions({ profile: { age: p.age, seen: {} }, cats: ['general', 'azerbaijan', 'math', 'logic', 'colors', 'time', 'language'], n: 10, rng: wr, genShare: 0.2 });
+    const qs = pickQuestions({ profile: { age: p.age, seen: {} }, cats: ['general', 'azerbaijan', 'math', 'logic', 'colors', 'time', 'language', 'it'], n: 10, rng: wr, genShare: 0.2 });
     return { qs, timer: [30, 25, 20, 20][groupIndex(g)], tf: 0, seed: ws };
   }
   if (s.kind === 'stage') {
