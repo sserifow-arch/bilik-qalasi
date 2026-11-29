@@ -1,7 +1,7 @@
 import { Emo } from '../components/Emo';
 import { useProfile, useStore } from '../lib/store';
 import { ageGroupOf } from '../lib/types';
-import { INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf, type Region } from '../data/travel';
+import { COUNTRY_QUIZ, INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf, type Region } from '../data/travel';
 import { CAUCASUS, PIN, WorldMap } from '../components/WorldMap';
 import { LIVE } from '../engine/select';
 import { Btn, Card, PageHeader, Pill, Progress, Screen, TopBar } from '../components/ui';
@@ -115,7 +115,7 @@ export function CountryScreen({ id }: { id: string }) {
       <div className="mt-5">
         {count > 0 ? (
           <Btn kind={got ? 'ghost' : 'success'} className="w-full" onClick={() => go({ name: 'quiz', session: { kind: 'country', id: c.id } })}>
-            {got ? '🔄 ' + t('retry') : '🛂 ' + t('getStamp', { n: Math.min(5, count) })}
+            {got ? '🔄 ' + t('retry') : '🛂 ' + t('getStamp', { n: Math.min(COUNTRY_QUIZ, count) })}
           </Btn>
         ) : (
           <p className="text-center font-bold text-slate-400">{t('noQuestionsAge')}</p>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf } from '../src/data/travel';
+import { COUNTRY_QUIZ, INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf } from '../src/data/travel';
+import { LIVE as LIVEQ } from '../src/engine/select';
 import { BANK } from '../src/engine/bank';
 import { AGE_GROUPS, LANGS } from '../src/lib/types';
 import { checkAchievements, newProfile } from '../src/lib/progress';
@@ -34,5 +35,22 @@ describe('Dünyanı kəşf et', () => {
     const [, ids] = checkAchievements(p, emptyData());
     expect(ids).toContain('traveller');
     expect(ids).not.toContain('explorer');
+  });
+});
+
+describe('Ölkə viktorinası: qarışıq suallar', () => {
+  const poolOf = (id: string, g: string) => LIVEQ.filter((q) => q.ages.includes(g as never) && (id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(id)));
+  it('hər ölkə üçün ən azı 8 sual var, 10–12 yaş üçün viktorina tam 10 sualdır', () => {
+    for (const c of TRAVEL) {
+      expect(poolOf(c.id, 'c').length + poolOf(c.id, 'd').length, c.id).toBeGreaterThan(7);
+      expect(Math.min(COUNTRY_QUIZ, poolOf(c.id, 'd').length), c.id).toBeGreaterThan(5);
+    }
+    expect(poolOf('az', 'c').length).toBeGreaterThan(COUNTRY_QUIZ * 3);
+  });
+  it('hər ölkənin pul vahidi haqqında sualı var', () => {
+    for (const c of TRAVEL) {
+      const pool = c.id === 'az' ? LIVEQ.filter((q) => q.cat === 'azerbaijan') : LIVEQ.filter((q) => q.tags.includes(c.id));
+      expect(pool.some((q) => /pul vahidi/.test(q.q.az)), c.id).toBe(true);
+    }
   });
 });

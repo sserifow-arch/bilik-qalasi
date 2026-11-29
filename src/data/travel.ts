@@ -19,6 +19,9 @@ export interface Country {
 export type Continent = 'asia' | 'europe' | 'eurasia' | 'africa' | 'namerica' | 'samerica';
 
 /** «Dünya səyahəti» pasportu: hər ölkə üçün möhür (suallar content/questions/world.txt, tags=<id>) */
+/** Ölkə viktorinasında sual sayı (qarışıq: tarix, coğrafiya, qonşular, bayramlar, pul vahidi və s.) */
+export const COUNTRY_QUIZ = 10;
+
 export const TRAVEL: Country[] = [
   {
     id: 'az', flag: '🇦🇿', region: 'home', name: t('Azərbaycan', 'Азербайджан', 'Azerbaijan'), capital: t('Bakı', 'Баку', 'Baku'),
