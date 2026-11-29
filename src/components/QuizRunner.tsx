@@ -192,9 +192,9 @@ export function QuizRunner({
           </span>
         }
       />
-      <div className={`mb-3 flex gap-1.5 ${style === 'survival' ? 'hidden' : ''}`}>
+      <div className={`mb-4 flex gap-1 ${style === 'survival' ? 'hidden' : ''}`} aria-hidden>
         {items.map((_, k) => (
-          <span key={k} className={`h-2 flex-1 rounded-full transition-colors ${k < i ? 'bg-brand-500' : k === i ? 'bg-amber-400' : 'bg-brand-100'}`} />
+          <span key={k} className={`h-1.5 flex-1 rounded-full transition-colors ${k < i ? 'bg-brand-500' : k === i ? 'bg-brand-300' : 'bg-brand-100'}`} />
         ))}
       </div>
       {timer > 0 && (
@@ -203,7 +203,7 @@ export function QuizRunner({
         </div>
       )}
 
-      <Card className="bk-pop text-center" key={i}>
+      <div className="bk-pop bk-focus relative z-10 rounded-[28px] px-5 py-6 text-center" key={i}>
         {q.img && (
           <div className={`mb-3 flex justify-center leading-tight ${[...q.img].length > 3 ? 'text-4xl' : 'text-7xl'}`}>
             <Emo e={q.img} />
@@ -228,9 +228,9 @@ export function QuizRunner({
           </div>
         )}
         {retry && !answered && <p className="mt-2 font-extrabold text-rose-500">{t('learnRetry')}</p>}
-      </Card>
+      </div>
 
-      <div className={`mt-4 grid gap-3 ${allPics || it.tf ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      <div className={`relative z-10 mt-5 grid gap-2.5 ${allPics || it.tf ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {options.map((o, k) => {
           const gone = hidden.includes(k);
           const state = !answered ? (gone ? 'dim' : '') : k === correctIdx ? 'ok' : k === picked ? 'bad' : 'dim';
@@ -239,14 +239,14 @@ export function QuizRunner({
               key={k}
               disabled={answered || gone}
               onClick={() => choose(k)}
-              className={`relative min-h-[64px] rounded-3xl border-2 px-4 py-3.5 text-center font-extrabold transition active:translate-y-1 ${allPics ? 'text-5xl' : 'text-lg'} ${
+              className={`relative min-h-[60px] rounded-[22px] border-2 px-4 py-3 text-center font-extrabold transition active:translate-y-0.5 ${allPics ? 'text-5xl' : 'text-lg'} ${
                 state === 'ok'
-                  ? 'bk-bounce border-emerald-500 bg-emerald-500 text-white shadow-[0_4px_0_#0f8a5f]'
+                  ? 'bk-bounce border-emerald-500 bg-emerald-500 text-white shadow-[0_3px_0_#0f8a5f]'
                   : state === 'bad'
-                    ? 'bk-shake border-rose-500 bg-rose-500 text-white shadow-[0_4px_0_#b4234a]'
+                    ? 'bk-shake border-rose-500 bg-rose-500 text-white shadow-[0_3px_0_#b4234a]'
                     : state === 'dim'
-                      ? 'border-line bg-white text-ink opacity-45'
-                      : 'border-line bg-white text-ink shadow-[0_4px_0_#e3def5]'
+                      ? 'border-transparent bg-white/70 text-muted'
+                      : 'border-transparent bg-white text-ink shadow-[0_2px_0_#e6e1f7,0_6px_14px_-10px_rgba(31,27,58,.18)]'
               }`}
             >
               {allPics ? <Emo e={o} /> : o}
@@ -258,7 +258,7 @@ export function QuizRunner({
       </div>
 
       {answered && (
-        <Card className={`bk-pop mt-4 !border-2 ${isOk ? '!border-emerald-200 !bg-emerald-50' : '!border-amber-200 !bg-amber-50'}`}>
+        <Card className={`bk-pop relative z-10 mt-4 !border-2 ${isOk ? '!border-emerald-200 !bg-emerald-50' : '!border-amber-200 !bg-amber-50'}`}>
           <div className="flex items-start gap-3">
             <Mascot size={58} mood={isOk ? 'cheer' : 'think'} />
             <div className="flex-1">
@@ -291,7 +291,7 @@ export function QuizRunner({
           )}
         </Card>
       )}
-      {isOk && picked !== null && <Confetti n={14} />}
+      {isOk && picked !== null && <Confetti n={14} behind />}
     </Screen>
   );
 }

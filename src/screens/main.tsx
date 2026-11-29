@@ -10,7 +10,7 @@ import { AVATARS } from '../data/cosmetics';
 import { WORLDS, stagesOf, stageOpen, worldOpen, GAME_EMOJI, LOGIC_GAMES, PUZZLE_GAMES, EXPLORE_GAMES, type GameId } from '../data/worlds';
 import { LIVE as BANK } from '../engine/select';
 import { TRAVEL, stampsOf } from '../data/travel';
-import { Avatar, Brainy, Btn, Card, IconTile, Pill, Progress, Row, Screen, Section, Stars, TopBar } from '../components/ui';
+import { Avatar, Badge, Brainy, Btn, Card, IconTile, ListGroup, ListItem, Pill, Progress, Row, Screen, Section, Stars, TopBar } from '../components/ui';
 import { Logo, Mascot } from '../components/Mascot';
 import { gameTitleKey } from './play';
 import type { StrKey } from '../i18n/strings';
@@ -259,7 +259,7 @@ export function Home() {
       {limit ? <Card className="mb-3 !bg-emerald-50 text-center font-extrabold text-emerald-800">{t('limitReached')}</Card> : null}
 
       {/* Əsas kart: macəraya davam */}
-      <div className="bk-pop relative overflow-hidden rounded-[30px] bg-brand-600 p-5 text-white shadow-[0_10px_30px_rgba(91,60,200,.35)]">
+      <div className="bk-pop relative mt-1 overflow-hidden rounded-[30px] bg-gradient-to-br from-brand-500 to-brand-700 p-5 text-white shadow-[0_14px_30px_-12px_rgba(85,50,216,.55)]">
         <Emo e={nw.emoji} className="pointer-events-none absolute -right-4 -top-4 text-[110px] opacity-25" />
         <p className="text-sm font-extrabold opacity-90">{t('heroAsk')}</p>
         <h2 className="mt-1 text-2xl font-black leading-tight">{L(nw.name)}</h2>
@@ -271,108 +271,86 @@ export function Home() {
         </Btn>
       </div>
 
-      {/* Günün kəşfi + missiyalar */}
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Card onClick={() => go({ name: 'discovery' })} className="flex min-h-[150px] flex-col justify-between !bg-amber-50">
-          <div className="flex items-start justify-between">
-            <Emo e={discDone ? disc.emoji : '🌟'} className="text-5xl" />
-            {discDone && <span className="text-lg">✅</span>}
-          </div>
-          <span>
-            <span className="block font-black leading-tight text-ink">{t('discovery')}</span>
-            <span className="text-xs font-bold text-slate-600">{discDone ? L(disc.title) : t('discoveryNew')}</span>
-          </span>
-        </Card>
-        <Card onClick={() => go({ name: 'daily' })} className="flex min-h-[150px] flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <Emo e="🎯" className="text-5xl" />
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-sm font-black text-brand-700">
-              {misDone}/{missions.length}
+      {/* 2. Bu gün: kəşf + missiyalar — ağ səth, rəng yalnız ikonda */}
+      <Section title={t('todayTitle')}>
+        <div className="grid grid-cols-2 gap-3">
+          <Card onClick={() => go({ name: 'discovery' })} className="flex min-h-[128px] flex-col justify-between">
+            <div className="flex items-start justify-between">
+              <IconTile emoji={discDone ? disc.emoji : '🌟'} tint="bg-amber-50" />
+              {discDone && <Badge tone="green">✓</Badge>}
+            </div>
+            <span>
+              <span className="block font-black leading-tight text-ink">{t('discovery')}</span>
+              <span className="text-[13px] font-bold text-muted">{discDone ? L(disc.title) : t('discoveryNew')}</span>
             </span>
-          </div>
-          <span>
-            <span className="block font-black leading-tight text-ink">{t('missions')}</span>
-            <span className="mt-1 flex gap-1">
-              {missions.map((m) => (
-                <span key={m.id} className={`h-1.5 flex-1 rounded-full ${m.value >= m.goal ? 'bg-emerald-500' : 'bg-brand-100'}`} />
-              ))}
-            </span>
-          </span>
-        </Card>
-      </div>
-
-      {/* Sürətli oyunlar */}
-      <div className="mb-2 mt-5 flex items-center justify-between px-1">
-        <h2 className="text-lg font-black text-ink">{t('quickGames')}</h2>
-        <button onClick={() => go({ name: 'gameshub' })} className="text-sm font-black text-brand-600">
-          {t('seeAll')} ›
-        </button>
-      </div>
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-        {quick.map((g, i) => (
-          <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="!w-[128px] shrink-0 snap-start !p-3">
-            <IconTile emoji={GAME_EMOJI[g]} />
-            <span className="mt-2 block text-sm font-black leading-tight text-ink">{t(gameTitleKey(g))}</span>
-            {i === 0 && <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-700">{t('recommended')}</span>}
           </Card>
-        ))}
-      </div>
-
-      {/* Dünyanı kəşf et */}
-      <Card onClick={() => go({ name: 'passport' })} className="mt-3 flex items-center gap-4 !bg-sky-50">
-        <IconTile emoji="🌍" tint="bg-white" />
-        <div className="flex-1">
-          <div className="text-lg font-black text-ink">{t('passport')}</div>
-          <div className="text-sm font-bold text-muted">{t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })}</div>
+          <Card onClick={() => go({ name: 'daily' })} className="flex min-h-[128px] flex-col justify-between">
+            <div className="flex items-start justify-between">
+              <IconTile emoji="🎯" tint="bg-rose-50" />
+              <Badge tone="brand">
+                {misDone}/{missions.length}
+              </Badge>
+            </div>
+            <span>
+              <span className="block font-black leading-tight text-ink">{t('missions')}</span>
+              <span className="mt-1.5 flex gap-1">
+                {missions.map((m) => (
+                  <span key={m.id} className={`h-1.5 flex-1 rounded-full ${m.value >= m.goal ? 'bg-emerald-500' : 'bg-brand-100'}`} />
+                ))}
+              </span>
+            </span>
+          </Card>
         </div>
-        <span className="text-2xl text-slate-400">›</span>
-      </Card>
+      </Section>
 
-      {/* Məktəbli dünyası */}
-      <Card onClick={() => go({ name: 'school' })} className="mt-3 flex items-center gap-4 !bg-emerald-50">
-        <IconTile emoji="🎒" tint="bg-white" />
-        <div className="flex-1">
-          <div className="text-lg font-black text-ink">{t('school')}</div>
-          <div className="text-sm font-bold text-muted">{t('schoolSub')}</div>
+      {/* 3. Oyunlar */}
+      <Section
+        title={t('quickGames')}
+        right={
+          <button onClick={() => go({ name: 'gameshub' })} className="text-sm font-black text-brand-600">
+            {t('seeAll')} ›
+          </button>
+        }
+      >
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+          {quick.map((g, i) => (
+            <Card key={g} onClick={() => go({ name: 'game', session: { kind: 'free', game: g }, game: g })} className="!w-[120px] shrink-0 snap-start !p-3">
+              <IconTile emoji={GAME_EMOJI[g]} />
+              <span className="mt-2 block text-sm font-black leading-tight text-ink">{t(gameTitleKey(g))}</span>
+              {i === 0 && <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-700">{t('recommended')}</span>}
+            </Card>
+          ))}
         </div>
-        <span className="text-2xl text-slate-400">›</span>
-      </Card>
-      {openMistakes > 0 && (
-        <Card onClick={() => go({ name: 'mistakes' })} className="mt-3 flex items-center gap-4 !bg-amber-50">
-          <IconTile emoji="🔁" tint="bg-white" />
-          <div className="flex-1">
-            <div className="font-black text-ink">{t('mistakesTitle')}</div>
-            <div className="text-sm font-bold text-muted">{t('mistakesSub', { n: openMistakes })}</div>
-          </div>
-          <span className="text-2xl text-slate-400">›</span>
-        </Card>
-      )}
+      </Section>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Tile emoji="📚" title={t('categories')} tint="!bg-white" onClick={() => go({ name: 'categories' })} />
-        <Tile emoji="🎯" title={t('modes')} tint="!bg-white" small={t('modesShort')} onClick={() => go({ name: 'modes' })} />
-      </div>
+      {/* 4. Öyrən və kəşf et — 6 ayrı kart əvəzinə bir siyahı qrupu */}
+      <Section title={t('learnExplore')}>
+        <ListGroup>
+          <ListItem emoji="🌍" tint="bg-sky-50" title={t('passport')} sub={t('passportSub', { n: stampsOf(p.awarded), m: TRAVEL.length })} onClick={() => go({ name: 'passport' })} />
+          <ListItem emoji="🎒" tint="bg-emerald-50" title={t('school')} sub={t('schoolSub')} onClick={() => go({ name: 'school' })} />
+          {openMistakes > 0 && <ListItem emoji="🔁" tint="bg-amber-50" title={t('mistakesTitle')} sub={t('mistakesSub', { n: openMistakes })} onClick={() => go({ name: 'mistakes' })} />}
+          <ListItem emoji="📚" tint="bg-brand-50" title={t('categories')} onClick={() => go({ name: 'categories' })} />
+          <ListItem emoji="🎮" tint="bg-rose-50" title={t('modes')} sub={t('modesShort')} onClick={() => go({ name: 'modes' })} />
+          <ListItem
+            emoji="🏆"
+            tint="bg-amber-50"
+            title={t('weeklyQuiz')}
+            sub={played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}
+            onClick={() => go({ name: 'weekly' })}
+          />
+        </ListGroup>
+      </Section>
 
-      {/* Həftənin viktorinası */}
-      <Card onClick={() => go({ name: 'weekly' })} className="mt-3 flex items-center gap-4">
-        <IconTile emoji="🏆" />
-        <div className="flex-1">
-          <div className="font-black text-ink">{t('weeklyQuiz')}</div>
-          <div className="text-sm font-bold text-muted">{played ? '✅ ' + t('weeklyPlayed') : t('endsIn', { d: Math.floor(left / 864e5), h: Math.floor((left % 864e5) / 36e5) })}</div>
-        </div>
-        <span className="text-2xl text-slate-400">›</span>
-      </Card>
-
-      {/* Növbəti nailiyyət */}
+      {/* 5. Növbəti nailiyyət — sakit, ikinci dərəcəli */}
       {nextAch && (
-        <Card onClick={() => go({ name: 'achievements' })} className="mt-3 flex items-center gap-4">
-          <IconTile emoji={nextAch.emoji} tint="bg-amber-50" />
-          <div className="flex-1">
-            <div className="text-xs font-black uppercase tracking-wide text-muted">{t('nextAchievement')}</div>
-            <div className="font-black text-ink">{t(('a_' + nextAch.id) as StrKey)}</div>
-          </div>
+        <button onClick={() => go({ name: 'achievements' })} className="bk-quiet bk-press mt-6 flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left">
+          <Emo e={nextAch.emoji} className="text-2xl" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-black uppercase tracking-wide text-muted">{t('nextAchievement')}</span>
+            <span className="block truncate text-sm font-black text-ink">{t(('a_' + nextAch.id) as StrKey)}</span>
+          </span>
           <span className="text-sm font-black text-amber-600">+{nextAch.coins} 🪙</span>
-        </Card>
+        </button>
       )}
     </Screen>
   );

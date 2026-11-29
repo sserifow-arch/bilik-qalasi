@@ -48,11 +48,11 @@ export function Card({ children, className = '', onClick, disabled }: { children
 
 type Kind = 'primary' | 'accent' | 'success' | 'ghost' | 'danger' | 'teal';
 const K: Record<Kind, string> = {
-  primary: 'bg-brand-600 text-white shadow-[0_4px_0_#4527c4]',
-  accent: 'bg-amber-400 text-amber-950 shadow-[0_4px_0_#d08a00]',
-  success: 'bg-emerald-500 text-white shadow-[0_4px_0_#0f8a5f]',
-  teal: 'bg-teal-500 text-white shadow-[0_4px_0_#0b7f74]',
-  danger: 'bg-rose-500 text-white shadow-[0_4px_0_#b4234a]',
+  primary: 'bg-brand-600 text-white shadow-[0_3px_0_#4527c4]',
+  accent: 'bg-amber-400 text-amber-950 shadow-[0_3px_0_#d08a00]',
+  success: 'bg-emerald-500 text-white shadow-[0_3px_0_#0f8a5f]',
+  teal: 'bg-teal-500 text-white shadow-[0_3px_0_#0b7f74]',
+  danger: 'bg-rose-500 text-white shadow-[0_3px_0_#b4234a]',
   ghost: 'bg-brand-50 text-brand-700',
 };
 export function Btn({ children, kind = 'primary', onClick, disabled, className = '' }: { children: ReactNode; kind?: Kind; onClick?: () => void; disabled?: boolean; className?: string }) {
@@ -137,10 +137,10 @@ export function Toasts() {
 }
 
 /** Konfetti (yalnız uğur anlarında) */
-export function Confetti({ n = 40 }: { n?: number }) {
+export function Confetti({ n = 40, behind = false }: { n?: number; behind?: boolean }) {
   const cs = ['#7c5cff', '#26c6da', '#ffc83d', '#ff8a3d', '#2ecc71', '#ff6b8a'];
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+    <div className={`pointer-events-none fixed inset-0 overflow-hidden ${behind ? 'z-0' : 'z-40'}`} aria-hidden>
       {Array.from({ length: n }, (_, i) => (
         <i
           key={i}
@@ -152,11 +152,11 @@ export function Confetti({ n = 40 }: { n?: number }) {
   );
 }
 
-export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+export function Section({ title, children, right, className = 'mt-7' }: { title: string; children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <section className="mt-6">
+    <section className={className}>
       <div className="mb-3 flex items-center justify-between px-1">
-        <h2 className="text-lg font-black text-ink">{title}</h2>
+        <h2 className="text-[17px] font-black text-ink">{title}</h2>
         {right}
       </div>
       {children}
@@ -219,4 +219,28 @@ export function Empty({ emoji, text, action }: { emoji: string; text: string; ac
 export function Badge({ children, tone = 'brand' }: { children: ReactNode; tone?: 'brand' | 'amber' | 'green' | 'rose' | 'sky' }) {
   const c = { brand: 'bg-brand-50 text-brand-700', amber: 'bg-amber-100 text-amber-800', green: 'bg-emerald-100 text-emerald-800', rose: 'bg-rose-100 text-rose-700', sky: 'bg-sky-100 text-sky-800' }[tone];
   return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black ${c}`}>{children}</span>;
+}
+
+/** Siyahı qrupu: bir neçə oxşar keçidi ayrı kartlar əvəzinə bir səthdə, nazik xətlərlə birləşdirir */
+export function ListGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`bk-surface overflow-hidden rounded-3xl ${className}`}>{children}</div>;
+}
+
+export function ListItem({ emoji, tint = 'bg-brand-50', title, sub, right, onClick }: { emoji: ReactNode; tint?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onClick: () => void }) {
+  return (
+    <button
+      onClick={() => {
+        sfx.tap();
+        onClick();
+      }}
+      className="bk-li flex w-full items-center gap-3.5 px-4 py-3.5 text-left"
+    >
+      <IconTile emoji={emoji} tint={tint} size="sm" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-black leading-tight text-ink">{title}</span>
+        {sub && <span className="mt-0.5 block truncate text-[13px] font-bold text-muted">{sub}</span>}
+      </span>
+      {right ?? <span className="text-xl text-slate-300" aria-hidden>›</span>}
+    </button>
+  );
 }
