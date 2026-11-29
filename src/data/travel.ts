@@ -22,6 +22,16 @@ export type Continent = 'asia' | 'europe' | 'eurasia' | 'africa' | 'namerica' | 
 /** Ölkə viktorinasında sual sayı (qarışıq: tarix, coğrafiya, qonşular, bayramlar, pul vahidi və s.) */
 export const COUNTRY_QUIZ = 10;
 
+/** Ölkə suallarının hovuzu: əvvəl uşağın yaş qrupu, çatmasa — bir yuxarı qrupun asan sualları (çətinlik ≤ 3) */
+export function countryPool<Q extends { ages: string[]; cat: string; tags: string[]; d: number; id: string }>(bank: Q[], id: string, group: string): { own: Q[]; extra: Q[] } {
+  const mine = (q: Q) => (id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(id));
+  const order = ['a', 'b', 'c', 'd'];
+  const next = order[order.indexOf(group) + 1];
+  const own = bank.filter((q) => mine(q) && q.ages.includes(group));
+  const extra = next ? bank.filter((q) => mine(q) && !q.ages.includes(group) && q.ages.includes(next) && q.d <= 3) : [];
+  return { own, extra };
+}
+
 export const TRAVEL: Country[] = [
   {
     id: 'az', flag: '🇦🇿', region: 'home', name: t('Azərbaycan', 'Азербайджан', 'Azerbaijan'), capital: t('Bakı', 'Баку', 'Baku'),

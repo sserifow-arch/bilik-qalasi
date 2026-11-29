@@ -1,7 +1,7 @@
 import { Emo } from '../components/Emo';
 import { useProfile, useStore } from '../lib/store';
 import { ageGroupOf } from '../lib/types';
-import { COUNTRY_QUIZ, INFO, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf, type Region } from '../data/travel';
+import { COUNTRY_QUIZ, INFO, countryPool, TRAVEL, TRAVEL_BY_ID, stampKey, stampsOf, type Region } from '../data/travel';
 import { CAUCASUS, PIN, WorldMap } from '../components/WorldMap';
 import { LIVE } from '../engine/select';
 import { Btn, Card, PageHeader, Pill, Progress, Screen, TopBar } from '../components/ui';
@@ -75,7 +75,8 @@ export function CountryScreen({ id }: { id: string }) {
   if (!c) return null;
   const got = !!p.awarded[stampKey(c.id)];
   const g = ageGroupOf(p.age);
-  const count = LIVE.filter((q) => q.ages.includes(g) && (c.id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(c.id))).length;
+  const cp = countryPool(LIVE, c.id, g);
+  const count = cp.own.length + cp.extra.length;
   const story = `${L(c.name)}. ${t('capital')}: ${L(c.capital)}. ${L(c.fact)}`;
   return (
     <Screen>

@@ -5,7 +5,7 @@ import { CATEGORIES, DIFF_BAND, ageGroupOf, groupIndex } from '../lib/types';
 import { pickQuestions } from '../engine/select';
 import { targetDiff } from '../engine/adaptive';
 import { LIVE } from '../engine/select';
-import { COUNTRY_QUIZ, TRAVEL_BY_ID, stampKey } from '../data/travel';
+import { COUNTRY_QUIZ, TRAVEL_BY_ID, countryPool, stampKey } from '../data/travel';
 import { genMath, genPattern, genSequence, generate } from '../engine/generators';
 import { BANK_BY_ID } from '../engine/bank';
 import { TOPIC_BY_ID, schoolQuestion } from '../engine/school';
@@ -82,8 +82,10 @@ export function buildQuestions(s: Session, p: Profile, game?: GameId): { qs: Que
   }
   if (s.kind === 'country') {
     // pasport möhürü: yalnız bu ölkəyə aid və uşağın yaşına uyğun suallar
-    const pool = LIVE.filter((q) => q.ages.includes(g) && (s.id === 'az' ? q.cat === 'azerbaijan' : q.cat === 'world' && q.tags.includes(s.id)));
-    return { qs: shuffle(rng, pool).slice(0, COUNTRY_QUIZ), timer: 0, tf: 0, seed };
+    const { own, extra } = countryPool(LIVE, s.id, g);
+    const qs = shuffle(rng, own).slice(0, COUNTRY_QUIZ);
+    if (qs.length < COUNTRY_QUIZ) qs.push(...shuffle(rng, extra).sort((a, b) => a.d - b.d).slice(0, COUNTRY_QUIZ - qs.length));
+    return { qs: shuffle(rng, qs), timer: 0, tf: 0, seed };
   }
   if (s.kind === 'school') {
     const qs = buildSchool(s, p, rng);
